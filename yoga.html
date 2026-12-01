@@ -8,7 +8,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
     <style>
-        h1, h2, h3, .brand-font { font-family: 'Oswald', sans-serif; text-transform: uppercase; }
+        h1, h2, h3, h4, .brand-font { font-family: 'Oswald', sans-serif; text-transform: uppercase; }
         body { font-family: 'Lato', sans-serif; background-color: #fdfbf9; color: #2d2d2d; }
         .hero-yoga { 
             background: linear-gradient(rgba(253, 251, 249, 0.7), rgba(253, 251, 249, 0.9)), 
@@ -28,11 +28,21 @@
         .clase-accordion summary::-webkit-details-marker { display: none; }
         .fade-in-text { animation: fadeIn 0.5s ease-in-out; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Modal Flotante de Planes */
+        #modalPlanes.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        #modalPlanes.show .modal-card {
+            transform: scale(1);
+        }
     </style>
 </head>
 <body class="antialiased">
 
-    <div id="music-control" class="fixed bottom-8 left-8 w-14 h-14 rounded-full bg-white border border-stone-200 shadow-xl flex items-center justify-center text-stone-900 cursor-pointer z-50 transition-all duration-300" onclick="toggleMusic()">
+    <!-- Botón Música Ambiental (Reubicado sobre WhatsApp para no superponerse al flotante de planes) -->
+    <div id="music-control" class="fixed bottom-28 right-8 w-14 h-14 rounded-full bg-white border border-stone-200 shadow-xl flex items-center justify-center text-stone-900 cursor-pointer z-50 transition-all duration-300" onclick="toggleMusic()">
         <i id="music-icon" class="fas fa-leaf"></i>
     </div>
     
@@ -49,13 +59,14 @@
 
     <label id="menu-overlay" for="menu-toggle" class="fixed inset-0 bg-stone-900/20 backdrop-blur-sm z-40 hidden"></label>
 
-    <nav id="side-menu" class="fixed top-0 left-0 h-full w-72 bg-[#fdfbf9] z-50 shadow-2xl transform -translate-x-full transition-transform duration-300 ease-in-out p-12 flex flex-col border-r border-stone-100 italic text-stone-900">
+    <nav id="side-menu" class="fixed top-0 left-0 h-full w-72 bg-[#fdfbf9] z-50 shadow-2xl transform -translate-x-full transition-transform duration-300 ease-in-out p-12 flex flex-col border-r border-stone-100 italic text-stone-900 overflow-y-auto">
         <label for="menu-toggle" class="absolute top-6 right-6 cursor-pointer text-stone-400 text-xl"><i class="fas fa-times"></i></label>
         <div class="mt-12">
             <p class="text-[10px] uppercase tracking-[0.3em] text-stone-400 mb-8 font-bold border-b border-stone-100 pb-2 italic text-center">Espacio INYO ☯️</p>
-            <ul class="space-y-6 text-sm uppercase tracking-widest font-semibold italic">
+            <ul class="space-y-5 text-sm uppercase tracking-widest font-semibold italic">
                 <li><a href="https://inyodo.github.io/masaje-japones-/" class="block hover:text-stone-600 transition">Masaje Japonés</a></li>
                 <li><a href="https://inyodo.github.io/hiit-calistenia/" class="block hover:text-stone-600 transition">HIIT Calistenia</a></li>
+                <li><a href="https://inyodo.github.io/Hipopresivos-/index.html" class="block hover:text-stone-600 transition">Técnicas Hipopresivas</a></li>
                 <li><a href="#" class="block font-bold underline underline-offset-8">Clases de Yoga</a></li>
                 <li><a href="https://inyodo.github.io/Coaching-/index.html" class="block hover:text-stone-600 transition">Coaching Online</a></li>
                 <li><a href="zen-stretching.html" class="block hover:text-stone-600 transition">Zen Stretching</a></li>
@@ -78,8 +89,11 @@
         <p class="text-stone-500 text-xs tracking-[0.6em] mb-4 font-bold uppercase">Maestría • Postura • Consciencia</p>
         <h1 class="text-6xl md:text-9xl font-bold mb-4 tracking-tighter text-stone-900 italic uppercase">YOGA INYO</h1>
         <div class="w-24 h-px bg-stone-300 mb-8"></div>
-        <p class="text-lg md:text-xl text-stone-600 max-w-2xl mb-12 font-light italic">"Grilla horaria Abril 2026 actualizada bajo la visión integral de Espacio INYO."</p>
-        <button onclick="document.getElementById('horarios').scrollIntoView({behavior:'smooth'})" class="bg-stone-900 text-white px-12 py-4 uppercase font-bold text-[10px] tracking-widest hover:bg-stone-700 transition shadow-xl italic">Ver Horarios</button>
+        <p class="text-lg md:text-xl text-stone-600 max-w-2xl mb-12 font-light italic">"Grilla horaria Verano 2026/2027 actualizada bajo la visión integral de Espacio INYO."</p>
+        <div class="flex flex-wrap justify-center gap-4">
+            <button onclick="document.getElementById('horarios').scrollIntoView({behavior:'smooth'})" class="bg-stone-900 text-white px-12 py-4 uppercase font-bold text-[10px] tracking-widest hover:bg-stone-700 transition shadow-xl italic">Ver Horarios</button>
+            <button onclick="openModalPlanes()" class="bg-white text-stone-900 border border-stone-300 px-10 py-4 uppercase font-bold text-[10px] tracking-widest hover:border-stone-900 transition shadow-md italic">Planes & Combos</button>
+        </div>
     </header>
 
 <section id="horarios" class="py-24 px-6 bg-white">
@@ -116,7 +130,7 @@
                     <p class="text-stone-400 text-[10px] uppercase font-bold mb-2 tracking-widest italic">Profe Luciana</p>
                     <p class="text-stone-600 text-sm font-bold italic">Lunes y Miércoles • 18:00 HS</p>
                     <div class="yoga-content max-h-0 opacity-0 overflow-hidden transition-all duration-700 ease-in-out">
-                        <p class="text-[11px] text-stone-600 italic mt-6 border-l-2 border-stone-900 l-4 mb-6">Práctica activa que busca el equilibrio entre fuerza y flexibilidad. Se fluye a través de asanas coordinadas con la respiración para revitalizar el cuerpo y calmar la mente.</p>
+                        <p class="text-[11px] text-stone-600 italic mt-6 border-l-2 border-stone-900 pl-4 mb-6">Práctica activa que busca el equilibrio entre fuerza y flexibilidad. Se fluye a través de asanas coordinadas con la respiración para revitalizar el cuerpo y calmar la mente.</p>
                         <div class="grid grid-cols-2 gap-2">
                             <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20reservar%20una%20clase%20de%20prueba%20de%20Yoga%20Integral%20Din%C3%A1mico.%20Entiendo%20que%20el%20valor%20es%20$20.000.%20%C2%A1Muchas%20gracias!" class="bg-white border border-stone-200 py-3 text-[8px] font-bold uppercase text-center italic text-nowrap">Prueba $20.000</a>
                             <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20inscribirme%20al%20Plan%201x%20de%20Yoga%20Integral%20Din%C3%A1mico.%20Entiendo%20que%20el%20valor%20es%20$53.000%20mensual.%20%C2%A1Muchas%20gracias!" class="bg-stone-100 border border-stone-200 py-3 text-[8px] font-bold uppercase text-center italic text-stone-500 text-nowrap">Plan 1x $53.000</a>
@@ -148,24 +162,25 @@
                     <div class="yoga-content max-h-0 opacity-0 overflow-hidden transition-all duration-700 ease-in-out">
                         <p class="text-[11px] text-stone-600 italic mt-6 border-l-2 border-stone-900 pl-4 mb-6">Práctica tradicional enfocada en la alineación postural, la respiración consciente y el trabajo corporal sostenido para recuperar la firmeza y serenidad de la mente.</p>
                         <div class="grid grid-cols-2 gap-2">
-                            <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20reservar%20una%20clase%20de%20prueba%20de%20Hatha%20Yoga.%20Entiendo%20que%20el%20valor%20es%20$20.000.%20%C2%A1Muchas%20gracias!" class="bg-white border border-stone-200 py-3 text-[8px] font-bold uppercase text-center italic text-nowrap">Prueba $20.000</a>
-                            <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20inscribirme%20al%20Plan%201x%20de%20Hatha%20Yoga.%20Entiendo%20que%20el%20valor%20es%20$53.000%20mensual.%20%C2%A1Muchas%20gracias!" class="bg-stone-100 border border-stone-200 py-3 text-[8px] font-bold uppercase text-center italic text-stone-500 text-nowrap">Plan 1x $53.000</a>
-                            <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20deseo%20asegurar%20mi%20lugar%20en%20el%20Plan%20Equilibrio%202x%20de%20Hatha%20Yoga.%20Entiendo%20que%20el%20valor%20es%20$67.000%20mensual.%20%C2%A1Muchas%20gracias!" class="bg-stone-900 text-white py-3 text-[8px] font-bold uppercase col-span-2 text-center italic tracking-widest">Asegurar Cupo (2x) $67.000</a>
+                            <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20reservar%20una%20clase%20de%20prueba%20de%20Hatha%20Yoga%20(18hs).%20Entiendo%20que%20el%20valor%20es%20$20.000.%20%C2%A1Muchas%20gracias!" class="bg-white border border-stone-200 py-3 text-[8px] font-bold uppercase text-center italic text-nowrap">Prueba $20.000</a>
+                            <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20inscribirme%20al%20Plan%201x%20de%20Hatha%20Yoga%20(18hs).%20Entiendo%20que%20el%20valor%20es%20$53.000%20mensual.%20%C2%A1Muchas%20gracias!" class="bg-stone-100 border border-stone-200 py-3 text-[8px] font-bold uppercase text-center italic text-stone-500 text-nowrap">Plan 1x $53.000</a>
+                            <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20deseo%20asegurar%20mi%20lugar%20en%20el%20Plan%20Equilibrio%202x%20de%20Hatha%20Yoga%20(18hs).%20Entiendo%20que%20el%20valor%20es%20$67.000%20mensual.%20%C2%A1Muchas%20gracias!" class="bg-stone-900 text-white py-3 text-[8px] font-bold uppercase col-span-2 text-center italic tracking-widest">Asegurar Cupo (2x) $67.000</a>
                         </div>
                     </div>
                 </div>
 
-                <div class="bg-stone-50 border-t-4 border-stone-900 shadow-sm p-8 flex flex-col transition-all duration-500 cursor-pointer relative overflow-hidden" onclick="toggleYoga(this)">
-                    <div class="absolute top-4 right-4 text-[8px] font-bold uppercase tracking-widest text-stone-300">Ver Planes <i class="fas fa-chevron-down ml-1"></i></div>
-                    <h3 class="text-xl font-bold mb-1 italic tracking-tighter text-nowrap">YOGA TERAPEUTICO</h3>
-                    <p class="text-stone-400 text-[10px] uppercase font-bold mb-2 tracking-widest italic">Profe Estefy</p>
-                    <p class="text-stone-600 text-sm font-bold italic">Lunes y Viernes • 19:15 HS</p>
+                <!-- Nuevo Turno Belén 19:00 HS (Reemplaza horario anterior de Estefy) -->
+                <div class="bg-stone-50 border-t-4 border-amber-700 shadow-sm p-8 flex flex-col transition-all duration-500 cursor-pointer relative overflow-hidden" onclick="toggleYoga(this)">
+                    <div class="absolute top-4 right-4 text-[8px] font-bold uppercase tracking-widest text-amber-700">Nuevo Horario <i class="fas fa-chevron-down ml-1"></i></div>
+                    <h3 class="text-xl font-bold mb-1 italic tracking-tighter">HATHA YOGA • TARDE-NOCHE</h3>
+                    <p class="text-stone-400 text-[10px] uppercase font-bold mb-2 tracking-widest italic">Profe Belén</p>
+                    <p class="text-stone-700 text-sm font-bold italic">Martes y Jueves • 19:00 HS</p>
                     <div class="yoga-content max-h-0 opacity-0 overflow-hidden transition-all duration-700 ease-in-out">
-                        <p class="text-[11px] text-stone-600 italic mt-6 border-l-2 border-stone-900 pl-4 mb-6">Adaptado a las necesidades de cada cuerpo. Foco en la rehabilitación suave, la alineación y el uso de elementos para que la práctica sea segura y restaurativa.</p>
+                        <p class="text-[11px] text-stone-600 italic mt-6 border-l-2 border-amber-700 pl-4 mb-6">Práctica integral de alineación, respiración y descarga postural para cerrar la jornada laboral. Turno activo durante todo el verano (Diciembre, Enero y Febrero).</p>
                         <div class="grid grid-cols-2 gap-2">
-                            <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20reservar%20una%20clase%20de%20prueba%20de%20Yoga%20Terap%C3%A9utico.%20Entiendo%20que%20el%20valor%20es%20$20.000.%20%C2%A1Muchas%20gracias!" class="bg-white border border-stone-200 py-3 text-[8px] font-bold uppercase text-center italic text-nowrap">Prueba $20.000</a>
-                            <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20inscribirme%20al%20Plan%201x%20de%20Yoga%20Terap%C3%A9utico.%20Entiendo%20que%20el%20valor%20es%20$53.000%20mensual.%20%C2%A1Muchas%20gracias!" class="bg-stone-100 border border-stone-200 py-3 text-[8px] font-bold uppercase text-center italic text-stone-500 text-nowrap">Plan 1x $53.000</a>
-                            <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20deseo%20asegurar%20mi%20lugar%20en%20el%20Plan%20Equilibrio%202x%20de%20Yoga%20Terap%C3%A9utico.%20Entiendo%20que%20el%20valor%20es%20$67.000%20mensual.%20%C2%A1Muchas%20gracias!" class="bg-stone-900 text-white py-3 text-[8px] font-bold uppercase col-span-2 text-center italic tracking-widest">Asegurar Cupo (2x) $67.000</a>
+                            <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20reservar%20una%20clase%20de%20prueba%20de%20Hatha%20Yoga%20(Martes%20y%20Jueves%2019hs).%20Entiendo%20que%20el%20valor%20es%20$20.000.%20%C2%A1Muchas%20gracias!" class="bg-white border border-stone-200 py-3 text-[8px] font-bold uppercase text-center italic text-nowrap">Prueba $20.000</a>
+                            <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20inscribirme%20al%20Plan%201x%20de%20Hatha%20Yoga%20(Martes%20y%20Jueves%2019hs).%20Entiendo%20que%20el%20valor%20es%20$53.000%20mensual.%20%C2%A1Muchas%20gracias!" class="bg-stone-100 border border-stone-200 py-3 text-[8px] font-bold uppercase text-center italic text-stone-500 text-nowrap">Plan 1x $53.000</a>
+                            <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20deseo%20asegurar%20mi%20lugar%20en%20el%20Plan%20Equilibrio%202x%20de%20Hatha%20Yoga%20(Martes%20y%20Jueves%2019hs).%20Entiendo%20que%20el%20valor%20es%20$67.000%20mensual.%20%C2%A1Muchas%20gracias!" class="bg-stone-900 text-white py-3 text-[8px] font-bold uppercase col-span-2 text-center italic tracking-widest">Asegurar Cupo (2x) $67.000</a>
                         </div>
                     </div>
                 </div>
@@ -202,29 +217,6 @@
         </div>
 </section>
 
-    <script>
-        function toggleYoga(element) {
-            const content = element.querySelector('.yoga-content');
-            const icon = element.querySelector('.fa-chevron-down');
-            
-            if (content.style.maxHeight && content.style.maxHeight !== "0px") {
-                content.style.maxHeight = "0px";
-                content.style.opacity = "0";
-                if(icon) icon.style.transform = "rotate(0deg)";
-            } else {
-                // Cerrar otros para mantener el orden
-                document.querySelectorAll('.yoga-content').forEach(el => {
-                    el.style.maxHeight = "0px";
-                    el.style.opacity = "0";
-                });
-                document.querySelectorAll('.fa-chevron-down').forEach(i => i.style.transform = "rotate(0deg)");
-                
-                content.style.maxHeight = content.scrollHeight + 100 + "px";
-                content.style.opacity = "1";
-                if(icon) icon.style.transform = "rotate(180deg)";
-            }
-        }
-    </script>    
 <section class="py-24 px-6 bg-stone-50 border-t border-stone-200 italic text-stone-900">
         <div class="max-w-4xl mx-auto">
             <h2 class="text-3xl md:text-5xl font-bold mb-12 uppercase text-center tracking-tighter italic">FAQ & Políticas del Dojo</h2>
@@ -294,6 +286,7 @@
             </div>
         </div>
     </section>
+
     <footer class="py-32 px-6 bg-white text-center border-t border-stone-100 italic text-stone-900">
         <h2 class="text-4xl mb-16 italic tracking-tighter uppercase font-bold text-stone-900">Espacio INYO ☯️</h2>
         <div class="grid md:grid-cols-2 gap-12 mb-20 italic">
@@ -309,6 +302,7 @@
         <div class="border-t border-stone-200 pt-16 mt-16 text-stone-900 text-[10px] font-bold tracking-widest flex flex-wrap justify-center gap-x-12 gap-y-8 italic text-center">
             <a href="https://inyodo.github.io/masaje-japones-/" class="hover:text-stone-900 transition underline underline-offset-8">Masaje Japonés</a>
             <a href="https://inyodo.github.io/hiit-calistenia/" class="hover:text-stone-900 transition underline underline-offset-8">HIIT Calistenia</a>
+            <a href="https://inyodo.github.io/Hipopresivos-/index.html" class="hover:text-stone-900 transition underline underline-offset-8">Técnicas Hipopresivas</a>
             <a href="#" class="hover:text-stone-900 transition underline underline-offset-8 font-bold">Clases de Yoga</a>
             <a href="https://inyodo.github.io/Coaching-/index.html" class="hover:text-stone-900 transition underline underline-offset-8">Coaching Online</a>
             <a href="zen-stretching.html" class="hover:text-stone-900 transition underline underline-offset-8">Zen Stretching</a>
@@ -323,30 +317,211 @@
         <p class="mt-20 text-[9px] text-stone-300 uppercase tracking-widest font-bold italic">© 2026 Espacio INYO | Tradición & Bienestar</p>
     </footer>
 
-    <a href="https://wa.me/541176194825" class="fixed bottom-8 right-8 bg-stone-900 text-white w-14 h-14 rounded-full shadow-2xl flex items-center justify-center text-2xl hover:scale-110 transition-transform z-50">
+    <!-- Botón Flotante WhatsApp -->
+    <a href="https://wa.me/541176194825" target="_blank" class="fixed bottom-8 right-8 bg-stone-900 text-white w-14 h-14 rounded-full shadow-2xl flex items-center justify-center text-2xl hover:scale-110 transition-transform z-50">
         <i class="fab fa-whatsapp"></i>
     </a>
 
-    <script>
-        function enviarInscripcion(clase, plan, precio, idImp, idRec) {
-            const poseeImpedimento = document.getElementById(idImp).checked;
-            const poseeRecomendacion = document.getElementById(idRec).checked;
-            
-            let saludTexto = "";
-            
-            if (!poseeImpedimento && !poseeRecomendacion) {
-                saludTexto = "No poseo impedimentos físicos ni tratamiento terapéutico.";
-            } else {
-                saludTexto = "*REPORTE DE SALUD:*%0A";
-                saludTexto += poseeImpedimento ? "- Poseo impedimento físico.%0A" : "";
-                saludTexto += poseeRecomendacion ? "- Recomendado por profesional de la salud." : "";
-            }
+    <!-- BADGE FLOTANTE DISPARADOR DE PLANES Y COMBO VERANO (NO INVASIVO) -->
+    <div id="floatingPlanesTrigger" class="fixed bottom-8 left-6 z-40 max-w-[280px] sm:max-w-xs bg-stone-900/95 backdrop-blur-md text-white p-4 rounded-2xl shadow-2xl border border-stone-700 transition-all duration-500 transform hover:scale-[1.02]">
+        <button onclick="document.getElementById('floatingPlanesTrigger').style.display='none'" class="absolute top-2.5 right-2.5 text-stone-400 hover:text-white transition-colors text-xs p-1" title="Cerrar">
+            <i class="fas fa-times text-sm"></i>
+        </button>
+        <div class="flex items-center gap-2 mb-1.5">
+            <span class="w-2 h-2 bg-amber-400 rounded-full animate-ping"></span>
+            <span class="text-[9px] uppercase tracking-[0.25em] text-amber-300 font-bold italic">Aranceles & Verano</span>
+        </div>
+        <h4 class="brand-font text-sm text-white font-bold mb-1 leading-snug">Planes Yoga & Combo HIIT</h4>
+        <p class="text-xs text-stone-300 italic mb-3">
+            Pases mensuales 1x / 2x y beneficio exclusivo <strong>+$20.000</strong> para alumnos de Calistenia.
+        </p>
+        <button onclick="openModalPlanes()" class="w-full text-center bg-white text-stone-900 py-2 px-3 rounded-lg text-[10px] uppercase font-bold tracking-widest hover:bg-stone-200 transition italic shadow-sm">
+            Seleccionar Plan
+        </button>
+    </div>
 
-            const mensaje = `Hola Gastón! 👋%0AQuiero inscribirme a: *${clase}*%0APlan: *${plan}* ($${precio.toLocaleString('es-AR')})%0A%0A${saludTexto}`;
+    <!-- MODAL FLOTANTE INTERACTIVO DE PLANES Y COMBO VERANO -->
+    <div id="modalPlanes" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-all duration-300 flex items-center justify-center p-4">
+        <div class="modal-card bg-[#fdfbf9] w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-xl p-6 md:p-10 border border-stone-200 shadow-2xl transform scale-95 transition-all duration-300 italic text-stone-900 relative">
             
-            const url = `https://wa.me/541176194825?text=${mensaje}`;
-            window.open(url, '_blank');
+            <button onclick="closeModalPlanes()" class="absolute top-6 right-6 text-stone-400 hover:text-stone-900 text-xl font-bold p-2" title="Cerrar">
+                <i class="fas fa-times"></i>
+            </button>
+
+            <div class="text-center mb-8 space-y-2">
+                <span class="bg-stone-200/70 text-stone-800 text-[10px] font-bold uppercase tracking-widest px-4 py-1 rounded-full border border-stone-300">
+                    Inscripciones & Aranceles Vigentes
+                </span>
+                <h3 class="text-3xl md:text-4xl font-bold uppercase tracking-tight text-stone-900">
+                    Planes de Yoga & Combo Verano
+                </h3>
+                <p class="text-xs text-stone-600 max-w-xl mx-auto">
+                    Elegí tu frecuencia mensual o combiná tu abono activo de HIIT con Calistenia para entrenar flexibilidad y movilidad en el dojo.
+                </p>
+            </div>
+
+            <!-- Filtros de Categoría -->
+            <div class="flex flex-wrap justify-center gap-2 mb-8">
+                <button onclick="filterModalCards('todos', this)" class="filter-btn text-[10px] uppercase font-bold tracking-widest px-4 py-2 rounded-full border border-stone-900 bg-stone-900 text-white">Todos</button>
+                <button onclick="filterModalCards('combo', this)" class="filter-btn text-[10px] uppercase font-bold tracking-widest px-4 py-2 rounded-full border border-stone-300 bg-white text-stone-700 hover:border-stone-900">Combo Verano HIIT</button>
+                <button onclick="filterModalCards('2x', this)" class="filter-btn text-[10px] uppercase font-bold tracking-widest px-4 py-2 rounded-full border border-stone-300 bg-white text-stone-700 hover:border-stone-900">Plan 2x Semana</button>
+                <button onclick="filterModalCards('1x', this)" class="filter-btn text-[10px] uppercase font-bold tracking-widest px-4 py-2 rounded-full border border-stone-300 bg-white text-stone-700 hover:border-stone-900">Plan 1x Semana</button>
+                <button onclick="filterModalCards('prueba', this)" class="filter-btn text-[10px] uppercase font-bold tracking-widest px-4 py-2 rounded-full border border-stone-300 bg-white text-stone-700 hover:border-stone-900">Clase de Prueba</button>
+            </div>
+
+            <!-- Grilla Modal de Opciones -->
+            <div id="modalCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                <!-- Plan Equilibrio 2x -->
+                <div class="modal-plan-card card-2x bg-white p-6 rounded-lg border-2 border-stone-900 shadow-md flex flex-col justify-between relative">
+                    <span class="absolute -top-3 right-4 bg-stone-900 text-white text-[9px] font-bold uppercase tracking-widest px-3 py-0.5 rounded-full shadow">Más Elegido</span>
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-stone-800">Plan Equilibrio (2x)</span>
+                            <span class="text-[9px] bg-stone-100 text-stone-700 px-2 py-0.5 rounded font-bold uppercase">8 Clases / Mes</span>
+                        </div>
+                        <div class="text-3xl font-bold text-stone-900 mb-2">$67.000 <span class="text-xs text-stone-500 font-light">/mes</span></div>
+                        <p class="text-xs text-stone-600 mb-4">Ideal para sostener continuidad postural, respiración y descarga semanal.</p>
+                        <ul class="text-xs space-y-2 text-stone-700 border-t border-stone-100 pt-3 font-medium">
+                            <li>• 2 clases semanales fijas en el turno elegido</li>
+                            <li>• Válido para Hatha Yoga, Integral Dinámico, Flex + Esfero o Pre-Parto</li>
+                            <li>• Cupo reservado por mes calendario</li>
+                        </ul>
+                    </div>
+                    <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20Deseo%20asegurar%20mi%20lugar%20en%20el%20*Plan%20Equilibrio%202x%20de%20Yoga*%20($67.000%20mensual).%20%C2%A1Muchas%20gracias!" class="mt-6 block text-center bg-stone-900 hover:bg-stone-700 text-white py-3 rounded text-[10px] uppercase font-bold tracking-widest transition shadow">
+                        Elegir Plan 2x ($67.000)
+                    </a>
+                </div>
+
+                <!-- Combo Verano Exclusivo Alumnos HIIT -->
+                <div class="modal-plan-card card-combo bg-amber-50/40 p-6 rounded-lg border-2 border-amber-700 shadow-md flex flex-col justify-between relative">
+                    <span class="absolute -top-3 right-4 bg-amber-700 text-white text-[9px] font-bold uppercase tracking-widest px-3 py-0.5 rounded-full shadow">Exclusivo Alumnos HIIT</span>
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-amber-900">Adicional Verano Yoga (2x)</span>
+                            <span class="text-[9px] bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded font-bold uppercase">8 Cupos Promo</span>
+                        </div>
+                        <div class="text-3xl font-bold text-stone-900 mb-2">+$20.000 <span class="text-xs text-stone-500 font-light">/mes sobre abono HIIT</span></div>
+                        <p class="text-xs text-stone-700 mb-4">Sumá 2 clases semanales de Hatha Yoga con la profe Belén los <strong>Martes y Jueves a las 19:00 HS</strong>.</p>
+                        <ul class="text-xs space-y-2 text-stone-700 border-t border-amber-200/60 pt-3 font-medium">
+                            <li>• Requiere abono mensual activo de HIIT con Calistenia</li>
+                            <li>• Precio congelado durante <strong>Diciembre, Enero y Febrero</strong></li>
+                            <li>• Mes calendario completo (no fraccionable)</li>
+                        </ul>
+                    </div>
+                    <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20Tengo%20abono%20activo%20de%20HIIT%20y%20quiero%20reservar%20uno%20de%20los%20cupos%20del%20*Adicional%20Verano%20Yoga%20(Martes%20y%20Jueves%2019hs)*%20por%20+$20.000%20mensuales." class="mt-6 block text-center bg-amber-800 hover:bg-amber-900 text-white py-3 rounded text-[10px] uppercase font-bold tracking-widest transition shadow">
+                        Sumar Combo Verano (+$20.000)
+                    </a>
+                </div>
+
+                <!-- Plan 1x Semana -->
+                <div class="modal-plan-card card-1x bg-white p-6 rounded-lg border border-stone-200 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500">Plan Armonía (1x)</span>
+                            <span class="text-[9px] bg-stone-100 text-stone-700 px-2 py-0.5 rounded font-bold uppercase">4 Clases / Mes</span>
+                        </div>
+                        <div class="text-3xl font-bold text-stone-900 mb-2">$53.000 <span class="text-xs text-stone-500 font-light">/mes</span></div>
+                        <p class="text-xs text-stone-600 mb-4">Una práctica semanal fija para mantener movilidad y calma mental.</p>
+                        <ul class="text-xs space-y-2 text-stone-600 border-t border-stone-100 pt-3">
+                            <li>• 1 clase semanal fija en cualquiera de los turnos activos</li>
+                            <li>• Incluye Hatha Yoga, Dinámico, Flex + Esfero, Stretching o Cápsula</li>
+                            <li>• Cupo reservado por mes calendario</li>
+                        </ul>
+                    </div>
+                    <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20Quisiera%20inscribirme%20al%20*Plan%201x%20de%20Yoga*%20($53.000%20mensual).%20%C2%A1Muchas%20gracias!" class="mt-6 block text-center bg-stone-900 hover:bg-stone-700 text-white py-3 rounded text-[10px] uppercase font-bold tracking-widest transition">
+                        Elegir Plan 1x ($53.000)
+                    </a>
+                </div>
+
+                <!-- Clase de Prueba / Suelta -->
+                <div class="modal-plan-card card-prueba bg-stone-100 p-6 rounded-lg border border-stone-300 shadow-sm flex flex-col justify-between">
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-[10px] font-bold uppercase tracking-wider text-stone-500">Pase Individual</span>
+                            <span class="text-[9px] bg-white text-stone-700 px-2 py-0.5 rounded font-bold uppercase">1 Clase</span>
+                        </div>
+                        <div class="text-3xl font-bold text-stone-900 mb-2">$20.000</div>
+                        <p class="text-xs text-stone-600 mb-4">Para conocer el espacio, probar la propuesta con la profe o asistir de forma puntual.</p>
+                        <ul class="text-xs space-y-2 text-stone-600 border-t border-stone-200 pt-3">
+                            <li>• Válida para cualquiera de las propuestas de la grilla</li>
+                            <li>• Requiere declaración previa de salud</li>
+                        </ul>
+                    </div>
+                    <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20Quisiera%20reservar%20una%20*Clase%20de%20Prueba%20/%20Suelta%20de%20Yoga*%20($20.000).%20%C2%A1Muchas%20gracias!" class="mt-6 block text-center bg-stone-900 hover:bg-stone-700 text-white py-3 rounded text-[10px] uppercase font-bold tracking-widest transition">
+                        Reservar Prueba ($20.000)
+                    </a>
+                </div>
+
+            </div>
+
+            <div class="mt-8 pt-4 border-t border-stone-200 text-center text-[11px] text-stone-500">
+                <i class="fas fa-calendar-check mr-1"></i> <strong>Condición General:</strong> Todos los abonos corresponden al mes calendario completo y garantizan tu cupo fijo en el tatami.
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function toggleYoga(element) {
+            const content = element.querySelector('.yoga-content');
+            const icon = element.querySelector('.fa-chevron-down');
+            
+            if (content.style.maxHeight && content.style.maxHeight !== "0px") {
+                content.style.maxHeight = "0px";
+                content.style.opacity = "0";
+                if(icon) icon.style.transform = "rotate(0deg)";
+            } else {
+                document.querySelectorAll('.yoga-content').forEach(el => {
+                    el.style.maxHeight = "0px";
+                    el.style.opacity = "0";
+                });
+                document.querySelectorAll('.fa-chevron-down').forEach(i => i.style.transform = "rotate(0deg)");
+                
+                content.style.maxHeight = content.scrollHeight + 100 + "px";
+                content.style.opacity = "1";
+                if(icon) icon.style.transform = "rotate(180deg)";
+            }
         }
+
+        function openModalPlanes() {
+            const modal = document.getElementById('modalPlanes');
+            modal.classList.add('show');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModalPlanes() {
+            const modal = document.getElementById('modalPlanes');
+            modal.classList.remove('show');
+            document.body.style.overflow = 'auto';
+        }
+
+        document.getElementById('modalPlanes').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeModalPlanes();
+            }
+        });
+
+        function filterModalCards(type, btnElement) {
+            const cards = document.querySelectorAll('.modal-plan-card');
+            const buttons = document.querySelectorAll('.filter-btn');
+
+            buttons.forEach(btn => {
+                btn.classList.remove('bg-stone-900', 'text-white', 'border-stone-900');
+                btn.classList.add('bg-white', 'text-stone-700', 'border-stone-300');
+            });
+            btnElement.classList.remove('bg-white', 'text-stone-700', 'border-stone-300');
+            btnElement.classList.add('bg-stone-900', 'text-white', 'border-stone-900');
+
+            cards.forEach(card => {
+                if (type === 'todos' || card.classList.contains(`card-${type}`)) {
+                    card.style.display = 'flex';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
         function toggleMusic() {
             const audio = document.getElementById('yoga-audio');
             const btn = document.getElementById('music-control');
@@ -366,35 +541,5 @@
             }
         }
     </script>
-    <!-- ==========================================================================
-         LLAMADOR FLOTANTE: PASO DE INVIERNO ECOSISTEMA INYO ($160.000)
-         ========================================================================== -->
-    <div id="banner-invierno" class="fixed bottom-0 left-0 right-0 bg-[#0c0a09]/95 backdrop-blur-md border-t border-stone-800 text-white p-4 z-[9999] transform translate-y-0 transition-transform duration-500 ease-in-out italic">
-        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
-            
-            <!-- Texto del Llamador -->
-            <div class="flex items-center gap-3">
-                <div class="text-xl text-stone-400">❄️</div>
-                <div>
-                    <h4 class="text-xs uppercase tracking-[0.2em] font-bold text-stone-300">Pase Global de Invierno • $160.000</h4>
-                    <p class="text-[11px] text-stone-500 font-light">Membresía única mensual con acceso a Yoga, Calistenia, Zen Stretching y Bujinkan con Gastón y Belén.</p>
-                </div>
-            </div>
-            
-            <!-- Acciones -->
-            <div class="flex items-center gap-4">
-                <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20Vi%20el%20Llamador%20en%20la%20web%20y%20me%20interesa%20inscribirme%20con%20la%20*Membres%C3%ADa%20Global%20de%20Invierno*%20de%20$160.000.%20%C2%BFMe%20podr%C3%ADas%20indicar%20los%20pasos%20para%20asegurar%20mi%20cupo%3F%20%C2%A1Muchas%20gracias!" 
-                   target="_blank" 
-                   class="bg-white text-stone-950 px-5 py-2 rounded-sm text-[10px] font-bold uppercase tracking-widest hover:bg-stone-200 transition-all shadow-xl">
-                    Solicitar Pase
-                </a>
-                <!-- Botón de cerrar -->
-                <button onclick="document.getElementById('banner-invierno').style.display='none'" class="text-stone-500 hover:text-white text-xs px-2">
-                    <i class="fas fa-times"></i>
-                </button>
-            </div>
-            
-        </div>
-    </div>
 </body>
 </html>
