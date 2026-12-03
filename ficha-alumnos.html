@@ -198,14 +198,14 @@
             <input type="radio" name="estadoApto" value="En trámite (Compromiso 15 días)" class="mt-1">
             <span><strong>En trámite:</strong> Me comprometo a presentar el certificado médico firmado por profesional matriculado en un plazo máximo de 15 días corridos.</span>
           </label>
-          <div id="contenedorArchivoApto" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+          <div id="contenedorArchivoApto" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 transition-opacity duration-200">
             <div>
-              <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">Fecha de emisión del certificado</label>
-              <input type="date" id="fechaApto" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
+              <label id="labelFechaApto" class="block text-xs font-semibold uppercase text-stone-600 mb-1">Fecha de emisión del certificado *</label>
+              <input type="date" id="fechaApto" required class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
             </div>
             <div>
-              <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">Subir Foto o PDF del Apto (Máx. 5 MB)</label>
-              <input type="file" id="archivoApto" accept="image/*,application/pdf" class="w-full text-xs text-stone-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-stone-900 file:text-white hover:file:bg-stone-700">
+              <label id="labelArchivoApto" class="block text-xs font-semibold uppercase text-stone-600 mb-1">Subir Foto o PDF del Apto (Máx. 5 MB) *</label>
+              <input type="file" id="archivoApto" required accept="image/*,application/pdf" class="w-full text-xs text-stone-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-stone-900 file:text-white hover:file:bg-stone-700">
             </div>
           </div>
         </div>
@@ -271,6 +271,29 @@
       bloqueTutor.classList.toggle('hidden', !checkMenor.checked);
       document.getElementById('tutorNombre').required = checkMenor.checked;
       document.getElementById('tutorDni').required = checkMenor.checked;
+    });
+
+    // Control dinámico de obligatoriedad del Apto Médico
+    const radiosApto = document.querySelectorAll('input[name="estadoApto"]');
+    const inputFechaApto = document.getElementById('fechaApto');
+    const inputArchivoApto = document.getElementById('archivoApto');
+    const labelFechaApto = document.getElementById('labelFechaApto');
+    const labelArchivoApto = document.getElementById('labelArchivoApto');
+    const contenedorArchivoApto = document.getElementById('contenedorArchivoApto');
+
+    radiosApto.forEach(radio => {
+      radio.addEventListener('change', () => {
+        const esAdjunto = radio.value === 'Adjunto en este acto';
+        inputFechaApto.required = esAdjunto;
+        inputArchivoApto.required = esAdjunto;
+        labelFechaApto.textContent = esAdjunto
+          ? 'Fecha de emisión del certificado *'
+          : 'Fecha de emisión del certificado (Opcional si está en trámite)';
+        labelArchivoApto.textContent = esAdjunto
+          ? 'Subir Foto o PDF del Apto (Máx. 5 MB) *'
+          : 'Subir Foto o PDF del Apto (Opcional si está en trámite)';
+        contenedorArchivoApto.classList.toggle('opacity-60', !esAdjunto);
+      });
     });
 
     const canvas = document.getElementById('signature-pad');
@@ -342,6 +365,16 @@
 
     document.getElementById('fichaForm').addEventListener('submit', async (e) => {
       e.preventDefault();
+
+      const estadoAptoSeleccionado = document.querySelector('input[name="estadoApto"]:checked').value;
+      const fileInput = document.getElementById('archivoApto').files[0];
+      const fechaAptoVal = document.getElementById('fechaApto').value;
+
+      if (estadoAptoSeleccionado === 'Adjunto en este acto' && (!fileInput || !fechaAptoVal)) {
+        alert('Como marcaste que tenés el Apto Médico vigente, por favor completá la fecha de emisión y subí la foto o PDF del certificado (o seleccioná la opción "En trámite").');
+        return;
+      }
+
       if (firmaVacia) {
         alert('Por favor, firmá dentro del recuadro antes de enviar la ficha.');
         return;
@@ -353,7 +386,6 @@
       btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando ficha y certificado...';
 
       try {
-        const fileInput = document.getElementById('archivoApto').files[0];
         const archivoProcesado = await procesarArchivo(fileInput);
         const recogerChecks = (name) => Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(c => c.value).join(', ');
 
@@ -377,8 +409,8 @@
           alertasAbdomen: recogerChecks('abdomen'),
           alertasArticular: recogerChecks('articular'),
           medicacion: document.getElementById('medicacion').value.trim(),
-          estadoApto: document.querySelector('input[name="estadoApto"]:checked').value,
-          fechaApto: document.getElementById('fechaApto').value,
+          estadoApto: estadoAptoSeleccionado,
+          fechaApto: fechaAptoVal,
           aptoBase64: archivoProcesado ? archivoProcesado.base64 : null,
           aptoNombre: archivoProcesado ? archivoProcesado.nombre : null,
           firmaBase64: canvas.toDataURL('image/png')
