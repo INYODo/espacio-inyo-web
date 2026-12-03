@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ficha de Alumno y Salud - Espacio INYO</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    #signature-pad { touch-action: none; cursor: crosshair; }
+  </style>
+</head>
+<body class="bg-stone-50 text-stone-800 antialiased">
+
+  <!-- Navegación Espacio INYO -->
+  <nav class="bg-stone-900 text-stone-100 sticky top-0 z-50 shadow-md">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex justify-between items-center">
+      <div>
+        <span class="font-bold tracking-wider text-base uppercase">Espacio INYO</span>
+        <span class="block text-[11px] text-stone-400">Carlos Tejedor 335 · Lanús Oeste</span>
+      </div>
+      <button id="menu-btn" type="button" class="p-2 rounded-lg text-stone-300 hover:text-white hover:bg-stone-800 focus:outline-none" aria-label="Abrir menú">
+        <i class="fas fa-bars text-xl"></i>
+      </button>
+    </div>
+    <div id="mobile-menu" class="hidden bg-stone-800 border-t border-stone-700 px-4 py-3 space-y-2 text-sm">
+      <a href="https://inyodo.github.io/espacio-inyo-web/" class="block py-1 text-stone-200 hover:text-amber-400">Inicio Espacio INYO</a>
+      <a href="https://inyodo.github.io/hiit-calistenia/" class="block py-1 text-stone-200 hover:text-amber-400">HIIT + Calistenia</a>
+      <a href="https://inyodo.github.io/zen-stretching/" class="block py-1 text-stone-200 hover:text-amber-400">Zen Stretching</a>
+      <a href="https://inyodo.github.io/artes-marciales/" class="block py-1 text-stone-200 hover:text-amber-400">Artes Marciales (Kiryū Dōjō)</a>
+      <a href="https://inyodo.github.io/yoga/" class="block py-1 text-stone-200 hover:text-amber-400">Yoga y Meditación</a>
+      <a href="https://inyodo.github.io/qigong/" class="block py-1 text-stone-200 hover:text-amber-400">Qigong</a>
+      <a href="https://inyodo.github.io/chamanismo/" class="block py-1 text-stone-200 hover:text-amber-400">Chamanismo</a>
+      <a href="https://inyodo.github.io/Hipopresivos-/index.html" class="block py-1 text-stone-200 hover:text-amber-400">Hipopresivos</a>
+      <a href="https://inyodo.github.io/masaje-japones-/sesiones-masaje-japones.html" class="block py-1 text-stone-200 hover:text-amber-400">Masaje Japonés (Anma / Shiatsu)</a>
+      <a href="https://inyodo.github.io/espacio-inyo-web/dolencias.html" class="block py-1 text-amber-400 font-medium">Ficha Terapias Manuales</a>
+    </div>
+  </nav>
+
+  <main class="max-w-3xl mx-auto px-4 py-6">
+    <!-- Encabezado -->
+    <header class="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 mb-6">
+      <div class="flex items-center gap-3 mb-2">
+        <span class="bg-stone-900 text-white text-xs font-semibold px-2.5 py-1 rounded-full">ALUMNOS REGULARES</span>
+        <span class="text-xs text-stone-500">Registro Obligatorio</span>
+      </div>
+      <h1 class="text-2xl font-bold text-stone-900">Ficha de Inscripción y Aptitud Física</h1>
+      <p class="text-sm text-stone-600 mt-1">
+        Completá tus datos personales, cobertura médica y declaración de salud antes de iniciar la práctica. La información es confidencial y se utiliza exclusivamente para tu cuidado y protocolos de emergencia.
+      </p>
+    </header>
+
+    <form id="fichaForm" class="space-y-6">
+      <!-- BLOQUE 1: Identificación y Emergencia -->
+      <section class="bg-white rounded-2xl shadow-sm border border-stone-200 p-6">
+        <h2 class="text-lg font-bold text-stone-900 border-b border-stone-100 pb-3 mb-4 flex items-center gap-2">
+          <i class="fas fa-id-card text-stone-700"></i> 1. Datos Personales y Emergencia
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="md:col-span-2">
+            <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">Apellido y Nombre Completo *</label>
+            <input type="text" id="nombre" required placeholder="Ej: Gómez, Laura" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:ring-2 focus:ring-stone-800 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">DNI / Documento *</label>
+            <input type="text" id="dni" required placeholder="Sin puntos" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:ring-2 focus:ring-stone-800 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">Fecha de Nacimiento *</label>
+            <input type="date" id="nacimiento" required class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:ring-2 focus:ring-stone-800 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">Celular (WhatsApp) *</label>
+            <input type="tel" id="celular" required placeholder="11 1234-5678" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:ring-2 focus:ring-stone-800 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">Domicilio y Localidad *</label>
+            <input type="text" id="domicilio" required placeholder="Calle, altura, localidad" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:ring-2 focus:ring-stone-800 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">Obra Social / Prepaga *</label>
+            <input type="text" id="obraSocial" required placeholder="Ej: OSDE / PAMI / No posee" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:ring-2 focus:ring-stone-800 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">N.º de Afiliado / Plan</label>
+            <input type="text" id="numAfiliado" placeholder="Dato para derivación en ambulancia" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:ring-2 focus:ring-stone-800 focus:outline-none">
+          </div>
+        </div>
+        <div class="mt-4 pt-4 border-t border-stone-100">
+          <p class="text-xs font-bold uppercase text-red-700 mb-3"><i class="fas fa-phone-alt mr-1"></i> Contacto ante Emergencia (Obligatorio)</p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <input type="text" id="emergenciaNombre" required placeholder="Nombre y Apellido *" class="rounded-lg border border-stone-300 px-3 py-2 text-sm">
+            <input type="text" id="emergenciaVinculo" required placeholder="Vínculo (Pareja, Madre, etc.) *" class="rounded-lg border border-stone-300 px-3 py-2 text-sm">
+            <input type="tel" id="emergenciaTel" required placeholder="Teléfono de urgencia *" class="rounded-lg border border-stone-300 px-3 py-2 text-sm">
+          </div>
+        </div>
+        <div class="mt-4 pt-4 border-t border-stone-100">
+          <label class="flex items-center gap-2 cursor-pointer text-sm font-medium text-stone-800">
+            <input type="checkbox" id="esMenor" class="w-4 h-4 rounded text-stone-900">
+            <span>El alumno es menor de 18 años (Requiere presencia y firma del adulto responsable)</span>
+          </label>
+          <div id="bloqueTutor" class="hidden mt-3 p-4 bg-amber-50 border border-amber-200 rounded-xl space-y-3">
+            <p class="text-xs text-amber-900 font-medium">
+              Norma del establecimiento: Todo menor de 18 años debe asistir acompañado por su madre, padre o tutor, quien deberá permanecer en el espacio durante toda la práctica y firmar al pie.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <input type="text" id="tutorNombre" placeholder="Nombre completo del Padre/Madre/Tutor *" class="rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm">
+              <input type="text" id="tutorDni" placeholder="DNI del Padre/Madre/Tutor *" class="rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BLOQUE 2: Disciplina -->
+      <section class="bg-white rounded-2xl shadow-sm border border-stone-200 p-6">
+        <h2 class="text-lg font-bold text-stone-900 border-b border-stone-100 pb-3 mb-4 flex items-center gap-2">
+          <i class="fas fa-dumbbell text-stone-700"></i> 2. Actividad en Espacio INYO
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">Disciplina Principal *</label>
+            <select id="disciplina" required class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm bg-white">
+              <option value="">Seleccionar actividad...</option>
+              <option value="HIIT + Calistenia">HIIT + Calistenia</option>
+              <option value="Zen Stretching">Zen Stretching</option>
+              <option value="Yoga">Yoga</option>
+              <option value="Hipopresivos">Hipopresivos</option>
+              <option value="Artes Marciales (Kiryū Dōjō)">Artes Marciales (Kiryū Dōjō)</option>
+              <option value="Qigong">Qigong</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">Actividad física en los últimos 6 meses *</label>
+            <select id="actividadPrevia" required class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm bg-white">
+              <option value="Sedentario / Reiniciando">Sin actividad regular / Reiniciando</option>
+              <option value="Moderada (1-2 veces/sem)">Moderada (1 a 2 veces por semana)</option>
+              <option value="Intensa (3+ veces/sem)">Intensa (3 o más veces por semana)</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- BLOQUE 3: Cuestionario de Salud -->
+      <section class="bg-white rounded-2xl shadow-sm border border-stone-200 p-6">
+        <h2 class="text-lg font-bold text-stone-900 border-b border-stone-100 pb-3 mb-2 flex items-center gap-2">
+          <i class="fas fa-heartbeat text-stone-700"></i> 3. Declaración de Antecedentes de Salud
+        </h2>
+        <p class="text-xs text-stone-500 mb-4">Marcá todas las opciones que correspondan a tu estado actual o historial clínico.</p>
+        <div class="space-y-4 text-sm">
+          <div class="p-3 bg-stone-50 rounded-xl border border-stone-200">
+            <p class="font-semibold text-stone-800 mb-2">Cardiovascular y Metabólico</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label class="flex items-center gap-2"><input type="checkbox" name="cardio" value="Hipertensión arterial"> Hipertensión arterial</label>
+              <label class="flex items-center gap-2"><input type="checkbox" name="cardio" value="Arritmias / Soplos / Cardiopatía"> Arritmias / Soplos / Cardiopatía</label>
+              <label class="flex items-center gap-2"><input type="checkbox" name="cardio" value="Mareos, síncopes o dolor de pecho al esfuerzo"> Mareos o dolor de pecho al esfuerzo</label>
+              <label class="flex items-center gap-2"><input type="checkbox" name="cardio" value="Asma / Dificultad respiratoria"> Asma / Dificultad respiratoria</label>
+              <label class="flex items-center gap-2"><input type="checkbox" name="cardio" value="Diabetes / Alteraciones glucemia"> Diabetes / Alteraciones glucemia</label>
+            </div>
+          </div>
+          <div class="p-3 bg-stone-50 rounded-xl border border-stone-200">
+            <p class="font-semibold text-stone-800 mb-2">Zona Abdominal, Pélvica y Gestación (Clave para Hipopresivos / HIIT)</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label class="flex items-center gap-2"><input type="checkbox" name="abdomen" value="Embarazo actual o sospecha"> Embarazo actual o sospecha</label>
+              <label class="flex items-center gap-2"><input type="checkbox" name="abdomen" value="Posparto reciente (< 6 meses)"> Posparto reciente (&lt; 6 meses)</label>
+              <label class="flex items-center gap-2"><input type="checkbox" name="abdomen" value="Hernia inguinal / umbilical / hiatal"> Hernia inguinal / umbilical / hiatal</label>
+              <label class="flex items-center gap-2"><input type="checkbox" name="abdomen" value="Diástasis abdominal / Disfunción suelo pélvico"> Diástasis o disfunción suelo pélvico</label>
+              <label class="flex items-center gap-2"><input type="checkbox" name="abdomen" value="Cirugía reciente (< 6 meses)"> Cirugía reciente (&lt; 6 meses)</label>
+            </div>
+          </div>
+          <div class="p-3 bg-stone-50 rounded-xl border border-stone-200">
+            <p class="font-semibold text-stone-800 mb-2">Columna y Articulaciones</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label class="flex items-center gap-2"><input type="checkbox" name="articular" value="Hernia o protrusión discal (Cervical/Lumbar)"> Hernia/protrusión discal (Cervical/Lumbar)</label>
+              <label class="flex items-center gap-2"><input type="checkbox" name="articular" value="Lesión o dolor en hombros / muñecas"> Lesión en hombros o muñecas</label>
+              <label class="flex items-center gap-2"><input type="checkbox" name="articular" value="Lesión en cadera / rodillas / tobillos"> Lesión en cadera, rodillas o tobillos</label>
+              <label class="flex items-center gap-2"><input type="checkbox" name="articular" value="Prótesis / Cirugía traumatológica"> Prótesis o cirugía traumatológica</label>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">Medicación habitual o aclaraciones médicas</label>
+            <textarea id="medicacion" rows="2" placeholder="Indicá si tomás medicación (ej: antihipertensivos, betabloqueantes, anticoagulantes) o detallá alguna lesión marcada arriba." class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- BLOQUE 4: Apto Médico -->
+      <section class="bg-white rounded-2xl shadow-sm border border-stone-200 p-6">
+        <h2 class="text-lg font-bold text-stone-900 border-b border-stone-100 pb-3 mb-4 flex items-center gap-2">
+          <i class="fas fa-file-medical text-stone-700"></i> 4. Certificado de Aptitud Física (Apto Médico)
+        </h2>
+        <div class="space-y-3 text-sm">
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-stone-200 cursor-pointer hover:bg-stone-50">
+            <input type="radio" name="estadoApto" value="Adjunto en este acto" checked class="mt-1">
+            <span><strong>Tengo mi Apto Médico vigente</strong> (emitido hace menos de 12 meses) y lo adjunto ahora.</span>
+          </label>
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border border-stone-200 cursor-pointer hover:bg-stone-50">
+            <input type="radio" name="estadoApto" value="En trámite (Compromiso 15 días)" class="mt-1">
+            <span><strong>En trámite:</strong> Me comprometo a presentar el certificado médico firmado por profesional matriculado en un plazo máximo de 15 días corridos.</span>
+          </label>
+          <div id="contenedorArchivoApto" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+            <div>
+              <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">Fecha de emisión del certificado</label>
+              <input type="date" id="fechaApto" class="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-stone-600 mb-1">Subir Foto o PDF del Apto (Máx. 5 MB)</label>
+              <input type="file" id="archivoApto" accept="image/*,application/pdf" class="w-full text-xs text-stone-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-stone-900 file:text-white hover:file:bg-stone-700">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BLOQUE 5 y 6: Declaración Jurada, Reglamento y Firma -->
+      <section class="bg-white rounded-2xl shadow-sm border border-stone-200 p-6">
+        <h2 class="text-lg font-bold text-stone-900 border-b border-stone-100 pb-3 mb-4 flex items-center gap-2">
+          <i class="fas fa-signature text-stone-700"></i> 5. Declaración Jurada y Firma
+        </h2>
+        <div class="bg-stone-50 border border-stone-200 rounded-xl p-4 text-xs text-stone-600 space-y-2 mb-4 leading-relaxed">
+          <p><strong>1. Carácter de Declaración Jurada:</strong> Declaro bajo juramento que los datos médicos y personales consignados son verídicos y completos, asumiendo la responsabilidad por cualquier omisión.</p>
+          <p><strong>2. Deber de aviso:</strong> Me comprometo a informar al instructor antes de iniciar cada clase si presento dolor agudo, fiebre, malestar, lesión reciente o modificación en mi estado de salud.</p>
+          <p><strong>3. Normas de Espacio INYO (Carlos Tejedor 335, Lanús Oeste):</strong> Acepto cumplir el protocolo de higiene del salón (retirar el calzado de calle en la entrada de madera antes de pisar el tatami), respetar las progresiones técnicas indicadas y utilizar adecuadamente los elementos del estudio.</p>
+          <p><strong>4. Cobertura y Asistencia:</strong> Tomo conocimiento de que el establecimiento cuenta con servicio de área protegida para emergencias médicas en el lugar y seguro de responsabilidad civil, siendo obligatorio contar con apto médico vigente para la práctica regular.</p>
+        </div>
+        <label class="flex items-start gap-2.5 text-sm font-medium text-stone-800 mb-5 cursor-pointer">
+          <input type="checkbox" id="aceptoTerminos" required class="mt-1 w-4 h-4">
+          <span>He leído y acepto la Declaración Jurada de Salud y las normas de Espacio INYO. *</span>
+        </label>
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label class="text-xs font-semibold uppercase text-stone-600">Firma del Alumno (o Padre/Madre/Tutor si es menor) *</label>
+            <button type="button" id="limpiarFirma" class="text-xs text-red-600 hover:underline font-medium">Borrar firma</button>
+          </div>
+          <div class="border-2 border-dashed border-stone-300 rounded-xl bg-stone-50 overflow-hidden">
+            <canvas id="signature-pad" class="w-full h-40 block"></canvas>
+          </div>
+          <p class="text-[11px] text-stone-400 mt-1">Dibujá tu firma dentro del recuadro usando el dedo o el mouse.</p>
+        </div>
+        <button type="submit" id="btnEnviar" class="mt-6 w-full bg-stone-900 hover:bg-stone-800 text-white font-bold py-3.5 px-6 rounded-xl shadow-md transition flex items-center justify-center gap-2">
+          <i class="fas fa-paper-plane"></i> Enviar Ficha y Guardar Registro
+        </button>
+        <div id="estadoEnvio" class="hidden mt-4 p-4 rounded-xl text-sm text-center"></div>
+      </section>
+    </form>
+  </main>
+
+  <footer class="max-w-3xl mx-auto px-4 py-8 text-center text-xs text-stone-500 space-y-2">
+    <p class="font-semibold text-stone-700">Espacio INYO · Kiryū Dōjō · Godai Terapias</p>
+    <p>Carlos Tejedor 335, Lanús Oeste Centro, Buenos Aires</p>
+    <div class="flex flex-wrap justify-center gap-3 pt-2">
+      <a href="https://inyodo.github.io/hiit-calistenia/" class="hover:underline">HIIT + Calistenia</a> ·
+      <a href="https://inyodo.github.io/zen-stretching/" class="hover:underline">Zen Stretching</a> ·
+      <a href="https://inyodo.github.io/artes-marciales/" class="hover:underline">Artes Marciales</a> ·
+      <a href="https://inyodo.github.io/yoga/" class="hover:underline">Yoga</a> ·
+      <a href="https://inyodo.github.io/qigong/" class="hover:underline">Qigong</a> ·
+      <a href="https://inyodo.github.io/chamanismo/" class="hover:underline">Chamanismo</a>
+    </div>
+  </footer>
+
+  <script>
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzBK8PMaxuGhCAE5B2Euxh1vOSe8owVaaGjEDpRiUXhto-8WxRJmLbTwsiTLEbRZ2pA/exec';
+    const WHATSAPP_INYO = '541176194825';
+
+    document.getElementById('menu-btn').addEventListener('click', () => {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    });
+
+    const checkMenor = document.getElementById('esMenor');
+    const bloqueTutor = document.getElementById('bloqueTutor');
+    checkMenor.addEventListener('change', () => {
+      bloqueTutor.classList.toggle('hidden', !checkMenor.checked);
+      document.getElementById('tutorNombre').required = checkMenor.checked;
+      document.getElementById('tutorDni').required = checkMenor.checked;
+    });
+
+    const canvas = document.getElementById('signature-pad');
+    const ctx = canvas.getContext('2d');
+    let dibujando = false;
+    let firmaVacia = true;
+
+    function ajustarCanvas() {
+      const ratio = Math.max(window.devicePixelRatio || 1, 1);
+      canvas.width = canvas.offsetWidth * ratio;
+      canvas.height = canvas.offsetHeight * ratio;
+      ctx.scale(ratio, ratio);
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#1c1917';
+    }
+    window.addEventListener('resize', ajustarCanvas);
+    ajustarCanvas();
+
+    function obtenerPosicion(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return { x: clientX - rect.left, y: clientY - rect.top };
+    }
+
+    canvas.addEventListener('mousedown', (e) => { dibujando = true; firmaVacia = false; const p = obtenerPosicion(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); });
+    canvas.addEventListener('mousemove', (e) => { if (!dibujando) return; const p = obtenerPosicion(e); ctx.lineTo(p.x, p.y); ctx.stroke(); });
+    canvas.addEventListener('mouseup', () => { dibujando = false; });
+    canvas.addEventListener('touchstart', (e) => { e.preventDefault(); dibujando = true; firmaVacia = false; const p = obtenerPosicion(e); ctx.beginPath(); ctx.moveTo(p.x, p.y); }, { passive: false });
+    canvas.addEventListener('touchmove', (e) => { e.preventDefault(); if (!dibujando) return; const p = obtenerPosicion(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }, { passive: false });
+    canvas.addEventListener('touchend', () => { dibujando = false; });
+
+    document.getElementById('limpiarFirma').addEventListener('click', () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      firmaVacia = true;
+    });
+
+    function procesarArchivo(file) {
+      return new Promise((resolve, reject) => {
+        if (!file) return resolve(null);
+        if (file.type === 'application/pdf') {
+          if (file.size > 5 * 1024 * 1024) return reject('El PDF supera el límite de 5 MB.');
+          const reader = new FileReader();
+          reader.onload = () => resolve({ base64: reader.result, nombre: file.name });
+          reader.onerror = () => reject('Error al leer el PDF.');
+          reader.readAsDataURL(file);
+        } else if (file.type.startsWith('image/')) {
+          const reader = new FileReader();
+          reader.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const maxW = 1400;
+              const scale = img.width > maxW ? maxW / img.width : 1;
+              const offCanvas = document.createElement('canvas');
+              offCanvas.width = img.width * scale;
+              offCanvas.height = img.height * scale;
+              offCanvas.getContext('2d').drawImage(img, 0, 0, offCanvas.width, offCanvas.height);
+              resolve({ base64: offCanvas.toDataURL('image/jpeg', 0.82), nombre: file.name });
+            };
+            img.src = ev.target.result;
+          };
+          reader.readAsDataURL(file);
+        } else {
+          reject('Formato no válido. Subí una foto (JPG/PNG) o PDF.');
+        }
+      });
+    }
+
+    document.getElementById('fichaForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (firmaVacia) {
+        alert('Por favor, firmá dentro del recuadro antes de enviar la ficha.');
+        return;
+      }
+
+      const btn = document.getElementById('btnEnviar');
+      const estado = document.getElementById('estadoEnvio');
+      btn.disabled = true;
+      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Guardando ficha y certificado...';
+
+      try {
+        const fileInput = document.getElementById('archivoApto').files[0];
+        const archivoProcesado = await procesarArchivo(fileInput);
+        const recogerChecks = (name) => Array.from(document.querySelectorAll(`input[name="${name}"]:checked`)).map(c => c.value).join(', ');
+
+        const payload = {
+          nombre: document.getElementById('nombre').value.trim(),
+          dni: document.getElementById('dni').value.trim(),
+          nacimiento: document.getElementById('nacimiento').value,
+          celular: document.getElementById('celular').value.trim(),
+          domicilio: document.getElementById('domicilio').value.trim(),
+          obraSocial: document.getElementById('obraSocial').value.trim(),
+          numAfiliado: document.getElementById('numAfiliado').value.trim() || 'No indica',
+          emergenciaNombre: document.getElementById('emergenciaNombre').value.trim(),
+          emergenciaVinculo: document.getElementById('emergenciaVinculo').value.trim(),
+          emergenciaTel: document.getElementById('emergenciaTel').value.trim(),
+          esMenor: checkMenor.checked,
+          tutorNombre: document.getElementById('tutorNombre').value.trim(),
+          tutorDni: document.getElementById('tutorDni').value.trim(),
+          disciplina: document.getElementById('disciplina').value,
+          actividadPrevia: document.getElementById('actividadPrevia').value,
+          alertasCardio: recogerChecks('cardio'),
+          alertasAbdomen: recogerChecks('abdomen'),
+          alertasArticular: recogerChecks('articular'),
+          medicacion: document.getElementById('medicacion').value.trim(),
+          estadoApto: document.querySelector('input[name="estadoApto"]:checked').value,
+          fechaApto: document.getElementById('fechaApto').value,
+          aptoBase64: archivoProcesado ? archivoProcesado.base64 : null,
+          aptoNombre: archivoProcesado ? archivoProcesado.nombre : null,
+          firmaBase64: canvas.toDataURL('image/png')
+        };
+
+        const resp = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        const resultado = await resp.json();
+        if (resultado.status !== 'ok') throw new Error(resultado.mensaje);
+
+        const msgWa = encodeURIComponent(`Hola Gastón, ya completé y firmé mi Ficha de Alumno de Espacio INYO.\n• Alumno: ${payload.nombre} (DNI: ${payload.dni})\n• Disciplina: ${payload.disciplina}\n• Apto Médico: ${payload.estadoApto}`);
+        estado.className = 'mt-4 p-4 rounded-xl text-sm text-center bg-emerald-50 border border-emerald-200 text-emerald-900';
+        estado.innerHTML = `
+          <p class="font-bold text-base mb-1">¡Ficha registrada con éxito!</p>
+          <p class="text-xs mb-3">Tus datos, certificado y firma quedaron archivados en el sistema de Espacio INYO.</p>
+          <a href="https://wa.me/${WHATSAPP_INYO}?text=${msgWa}" target="_blank" class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-4 py-2 rounded-lg text-xs">
+            <i class="fab fa-whatsapp text-base"></i> Avisar a Gastón por WhatsApp
+          </a>
+        `;
+        estado.classList.remove('hidden');
+        btn.innerHTML = '<i class="fas fa-check"></i> Ficha Guardada';
+
+      } catch (err) {
+        estado.className = 'mt-4 p-4 rounded-xl text-sm text-center bg-red-50 border border-red-200 text-red-800';
+        estado.textContent = 'Hubo un problema al guardar: ' + err;
+        estado.classList.remove('hidden');
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fas fa-paper-plane"></i> Reintentar Envío';
+      }
+    });
+  </script>
+</body>
+</html> 
