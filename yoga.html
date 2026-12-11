@@ -29,20 +29,33 @@
         .fade-in-text { animation: fadeIn 0.5s ease-in-out; }
         @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
 
-        /* Modal Flotante de Planes */
-        #modalPlanes.show {
+        /* Modales Flotantes */
+        .modal-overlay.show {
             opacity: 1;
             pointer-events: auto;
         }
-        #modalPlanes.show .modal-card {
+        .modal-overlay.show .modal-card {
             transform: scale(1);
+        }
+
+        /* Toast de confirmación al compartir */
+        #shareToast.show {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
         }
     </style>
 </head>
 <body class="antialiased">
 
-    <!-- Botón Música Ambiental (Reubicado sobre WhatsApp para no superponerse al flotante de planes) -->
-    <div id="music-control" class="fixed bottom-28 right-8 w-14 h-14 rounded-full bg-white border border-stone-200 shadow-xl flex items-center justify-center text-stone-900 cursor-pointer z-50 transition-all duration-300" onclick="toggleMusic()">
+    <!-- Toast de Confirmación Compartir -->
+    <div id="shareToast" class="fixed top-6 right-6 z-[60] bg-stone-900 text-white px-5 py-3.5 rounded-xl shadow-2xl border border-stone-700 text-xs italic flex items-center gap-3 opacity-0 -translate-y-4 pointer-events-none transition-all duration-300">
+        <i class="fas fa-check-circle text-emerald-400 text-base"></i>
+        <span id="shareToastText">¡Enlace de la grilla copiado para compartir!</span>
+    </div>
+
+    <!-- Botón Música Ambiental -->
+    <div id="music-control" class="fixed bottom-28 right-8 w-14 h-14 rounded-full bg-white border border-stone-200 shadow-xl flex items-center justify-center text-stone-900 cursor-pointer z-50 transition-all duration-300" onclick="toggleMusic()" title="Música ambiental">
         <i id="music-icon" class="fas fa-leaf"></i>
     </div>
     
@@ -90,134 +103,181 @@
         <h1 class="text-6xl md:text-9xl font-bold mb-4 tracking-tighter text-stone-900 italic uppercase">YOGA INYO</h1>
         <div class="w-24 h-px bg-stone-300 mb-8"></div>
         <p class="text-lg md:text-xl text-stone-600 max-w-2xl mb-12 font-light italic">"Grilla horaria Verano 2026/2027 actualizada bajo la visión integral de Espacio INYO."</p>
-        <div class="flex flex-wrap justify-center gap-4">
-            <button onclick="document.getElementById('horarios').scrollIntoView({behavior:'smooth'})" class="bg-stone-900 text-white px-12 py-4 uppercase font-bold text-[10px] tracking-widest hover:bg-stone-700 transition shadow-xl italic">Ver Horarios</button>
-            <button onclick="openModalPlanes()" class="bg-white text-stone-900 border border-stone-300 px-10 py-4 uppercase font-bold text-[10px] tracking-widest hover:border-stone-900 transition shadow-md italic">Planes & Combos</button>
+        <div class="flex flex-wrap justify-center gap-3">
+            <button onclick="openModalGrilla()" class="bg-stone-900 text-white px-8 py-4 uppercase font-bold text-[10px] tracking-widest hover:bg-stone-700 transition shadow-xl italic flex items-center gap-2">
+                <i class="fas fa-calendar-check text-emerald-400"></i> Ver Cupos y Filtrar
+            </button>
+            <button onclick="document.getElementById('horarios').scrollIntoView({behavior:'smooth'})" class="bg-white text-stone-900 border border-stone-300 px-8 py-4 uppercase font-bold text-[10px] tracking-widest hover:border-stone-900 transition shadow-md italic">
+                Grilla Semanal
+            </button>
+            <button onclick="openModalPlanes()" class="bg-white text-stone-900 border border-stone-300 px-8 py-4 uppercase font-bold text-[10px] tracking-widest hover:border-stone-900 transition shadow-md italic">
+                Planes & Combos
+            </button>
+            <button onclick="compartirGrilla(false)" class="bg-stone-100 text-stone-800 border border-stone-300 px-6 py-4 uppercase font-bold text-[10px] tracking-widest hover:bg-stone-200 transition italic flex items-center gap-2" title="Copiar enlace de la grilla para compartir">
+                <i class="fas fa-share-nodes"></i> Compartir
+            </button>
         </div>
     </header>
 
-<section id="horarios" class="py-24 px-6 bg-white">
+    <section id="horarios" class="py-24 px-6 bg-white">
         <div class="max-w-6xl mx-auto">
-            <h2 class="text-center text-4xl mb-16 italic uppercase font-bold text-stone-900 tracking-tight">Horarios y Propuestas</h2>
-            <p class="text-center text-stone-400 text-[10px] uppercase tracking-widest mb-10 font-bold italic">Declaración de salud obligatoria antes de reservar</p>
-            
-            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8 italic select-none">
+            <div class="text-center mb-12">
+                <span class="bg-stone-100 text-stone-700 text-[10px] font-bold uppercase tracking-widest px-4 py-1.5 rounded-full border border-stone-200 italic">
+                    Disponibilidad Actualizada • Sede Lanús Oeste
+                </span>
+                <h2 class="text-4xl md:text-5xl mt-4 mb-3 italic uppercase font-bold text-stone-900 tracking-tight">Grilla Horaria & Cupos de Yoga</h2>
+                <p class="text-stone-400 text-[10px] uppercase tracking-widest font-bold italic">Declaración de salud obligatoria antes de reservar • Tocá un turno para pedir tu lugar</p>
+            </div>
 
-                <div class="bg-gradient-to-br from-stone-50 to-purple-50 border-t-4 border-purple-400 shadow-sm p-8 flex flex-col transition-all duration-500 cursor-pointer relative overflow-hidden" onclick="toggleYoga(this)">
-                    <div class="absolute top-4 right-4 text-[8px] font-bold uppercase tracking-widest text-purple-300">Ver Propuesta <i class="fas fa-chevron-down ml-1"></i></div>
-                    <div class="flex items-center gap-2 mb-1">
-                        <h3 class="text-xl font-bold italic text-stone-900 tracking-tighter uppercase">Yoga Pre-Parto & Gestación</h3>
-                        <span class="bg-purple-600 text-white text-[7px] px-2 py-0.5 rounded-full font-bold uppercase tracking-widest">Activo</span>
+            <!-- BARRA DE FILTROS EN PÁGINA (DÍA, PROFE Y DISPONIBILIDAD) -->
+            <div class="bg-[#fdfbf9] border border-stone-200 rounded-xl p-5 md:p-6 mb-10 shadow-sm italic">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <!-- Filtro por Día -->
+                    <div>
+                        <label class="block text-[9px] uppercase tracking-widest text-stone-400 font-bold mb-1.5">Filtrar por Día</label>
+                        <select id="pageFilterDia" onchange="renderGrillaPagina()" class="w-full bg-white border border-stone-300 rounded-lg px-3.5 py-2.5 text-xs font-bold text-stone-800 focus:outline-none focus:border-stone-900">
+                            <option value="todos">Todos los días (Lun a Jue)</option>
+                            <option value="Lunes">Lunes</option>
+                            <option value="Martes">Martes</option>
+                            <option value="Miércoles">Miércoles</option>
+                            <option value="Jueves">Jueves</option>
+                        </select>
                     </div>
-                    <p class="text-stone-400 text-[10px] uppercase font-bold mb-2 tracking-widest italic leading-tight">Ignacio Digas (Lic. Obstetricia)</p>
-                    <p class="text-purple-700 text-sm font-bold italic">Lunes 16:00 HS • Miércoles 17:00 HS</p>
-                    <div class="yoga-content max-h-0 opacity-0 overflow-hidden transition-all duration-700 ease-in-out">
-                        <div class="space-y-4 text-[11px] text-stone-600 italic mt-6 border-l-2 border-purple-400 pl-4 mb-6">
-                            <p>Un espacio integral para conectar con el cuerpo y la preparación al parto desde una mirada consciente basada en la evidencia médica y la sabiduría ancestral. Acompañamos cada etapa integrando herramientas de consciencia profunda.</p>
-                            <p class="font-bold text-purple-900 bg-purple-50 p-3 rounded-sm italic">"La propuesta es acompañar cada una de las individualidades para que logre su experiencia verdadera y sincera."</p>
-                        </div>
-                        <div class="grid grid-cols-2 gap-2">
-                            <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20reservar%20una%20clase%20de%20prueba%20de%20Yoga%20Pre-Parto%20%26%20Gestaci%C3%B3n.%20Entiendo%20que%20el%20valor%20es%20$20.000.%20%C2%A1Muchas%20gracias!" class="bg-white border border-purple-200 py-3 text-[8px] font-bold uppercase text-center italic text-nowrap text-purple-900">Prueba $20.000</a>
-                            <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20inscribirme%20al%20Plan%201x%20de%20Yoga%20Pre-Parto%20%26%20Gestaci%C3%B3n.%20Entiendo%20que%20el%20valor%20es%20$53.000%20mensual.%20%C2%A1Muchas%20gracias!" class="bg-purple-50 border border-purple-200 py-3 text-[8px] font-bold uppercase text-center italic text-purple-700 text-nowrap">Plan 1x $53.000</a>
-                            <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20deseo%20asegurar%20mi%20lugar%20en%20el%20Plan%20Equilibrio%202x%20de%20Yoga%20Pre-Parto%20%26%20Gestaci%C3%B3n.%20Entiendo%20que%20el%20valor%20es%20$67.000%20mensual.%20%C2%A1Muchas%20gracias!" class="bg-purple-900 text-white py-3 text-[8px] font-bold uppercase col-span-2 text-center italic tracking-widest">Asegurar Cupo (2x) $67.000</a>
-                        </div>
+
+                    <!-- Filtro por Profe -->
+                    <div>
+                        <label class="block text-[9px] uppercase tracking-widest text-stone-400 font-bold mb-1.5">Filtrar por Profe</label>
+                        <select id="pageFilterProfe" onchange="renderGrillaPagina()" class="w-full bg-white border border-stone-300 rounded-lg px-3.5 py-2.5 text-xs font-bold text-stone-800 focus:outline-none focus:border-stone-900">
+                            <option value="todos">Todas/os los profes</option>
+                            <option value="Belén">Profe Belén González</option>
+                            <option value="Luciana">Profe Luciana</option>
+                            <option value="Ignacio">Ignacio Digas (Lic. Obstetricia)</option>
+                        </select>
+                    </div>
+
+                    <!-- Filtro por Actividad / Cupos -->
+                    <div>
+                        <label class="block text-[9px] uppercase tracking-widest text-stone-400 font-bold mb-1.5">Práctica o Disponibilidad</label>
+                        <select id="pageFilterClase" onchange="renderGrillaPagina()" class="w-full bg-white border border-stone-300 rounded-lg px-3.5 py-2.5 text-xs font-bold text-stone-800 focus:outline-none focus:border-stone-900">
+                            <option value="todos">Todas las prácticas de Yoga</option>
+                            <option value="con-cupo">Solo turnos con cupos disponibles</option>
+                            <option value="Hatha Yoga">Hatha Yoga & Meditación</option>
+                            <option value="Yoga Integral">Yoga Integral Dinámico</option>
+                            <option value="Pre-Parto">Yoga Pre-Parto & Gestación</option>
+                        </select>
                     </div>
                 </div>
 
-                <div class="bg-stone-50 border-t-4 border-stone-900 shadow-sm p-8 flex flex-col transition-all duration-500 cursor-pointer relative overflow-hidden" onclick="toggleYoga(this)">
-                    <div class="absolute top-4 right-4 text-[8px] font-bold uppercase tracking-widest text-stone-300">Ver Planes <i class="fas fa-chevron-down ml-1"></i></div>
-                    <h3 class="text-xl font-bold mb-1 italic tracking-tighter">YOGA INTEGRAL DINÁMICO</h3>
-                    <p class="text-stone-400 text-[10px] uppercase font-bold mb-2 tracking-widest italic">Profe Luciana</p>
-                    <p class="text-stone-600 text-sm font-bold italic">Lunes y Miércoles • 18:00 HS</p>
-                    <div class="yoga-content max-h-0 opacity-0 overflow-hidden transition-all duration-700 ease-in-out">
-                        <p class="text-[11px] text-stone-600 italic mt-6 border-l-2 border-stone-900 pl-4 mb-6">Práctica activa que busca el equilibrio entre fuerza y flexibilidad. Se fluye a través de asanas coordinadas con la respiración para revitalizar el cuerpo y calmar la mente.</p>
-                        <div class="grid grid-cols-2 gap-2">
-                            <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20reservar%20una%20clase%20de%20prueba%20de%20Yoga%20Integral%20Din%C3%A1mico.%20Entiendo%20que%20el%20valor%20es%20$20.000.%20%C2%A1Muchas%20gracias!" class="bg-white border border-stone-200 py-3 text-[8px] font-bold uppercase text-center italic text-nowrap">Prueba $20.000</a>
-                            <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20inscribirme%20al%20Plan%201x%20de%20Yoga%20Integral%20Din%C3%A1mico.%20Entiendo%20que%20el%20valor%20es%20$53.000%20mensual.%20%C2%A1Muchas%20gracias!" class="bg-stone-100 border border-stone-200 py-3 text-[8px] font-bold uppercase text-center italic text-stone-500 text-nowrap">Plan 1x $53.000</a>
-                            <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20deseo%20asegurar%20mi%20lugar%20en%20el%20Plan%20Equilibrio%202x%20de%20Yoga%20Integral%20Din%C3%A1mico.%20Entiendo%20que%20el%20valor%20es%20$67.000%20mensual.%20%C2%A1Muchas%20gracias!" class="bg-stone-900 text-white py-3 text-[8px] font-bold uppercase col-span-2 text-center italic tracking-widest">Asegurar Cupo (2x) $67.000</a>
-                        </div>
+                <div class="mt-4 pt-3 border-t border-stone-200/70 flex flex-wrap items-center justify-between gap-3">
+                    <p id="pageResultadosCount" class="text-[11px] text-stone-500 font-medium">Mostrando todos los turnos activos</p>
+                    <div class="flex items-center gap-3">
+                        <button onclick="resetFiltrosPagina()" class="text-[10px] uppercase font-bold tracking-widest text-stone-500 hover:text-stone-900 underline underline-offset-4">
+                            Limpiar filtros
+                        </button>
+                        <button onclick="compartirGrilla(false)" class="bg-stone-900 text-white px-4 py-2 rounded-lg text-[10px] uppercase font-bold tracking-widest hover:bg-stone-700 transition flex items-center gap-1.5">
+                            <i class="fas fa-share-nodes"></i> Compartir esta vista
+                        </button>
                     </div>
                 </div>
+            </div>
 
-                <div class="bg-stone-50 border-t-4 border-stone-900 shadow-sm p-8 flex flex-col transition-all duration-500 cursor-pointer relative overflow-hidden" onclick="toggleYoga(this)">
-                    <div class="absolute top-4 right-4 text-[8px] font-bold uppercase tracking-widest text-stone-300">Ver Planes <i class="fas fa-chevron-down ml-1"></i></div>
-                    <h3 class="text-xl font-bold mb-1 italic tracking-tighter">FLEX + ESFERO</h3>
-                    <p class="text-stone-400 text-[10px] uppercase font-bold mb-2 tracking-widest italic">Profe Luciana</p>
-                    <p class="text-stone-600 text-sm font-bold italic">Martes y Jueves • 14:00 HS</p>
-                    <div class="yoga-content max-h-0 opacity-0 overflow-hidden transition-all duration-700 ease-in-out">
-                        <p class="text-[11px] text-stone-600 italic mt-6 border-l-2 border-stone-900 pl-4 mb-6">Trabajo de elongación y movilidad utilizando esferas para profundizar la apertura articular y el estiramiento muscular. Ideal para mejorar la postura y aliviar tensiones.</p>
-                        <div class="grid grid-cols-2 gap-2">
-                            <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20reservar%20una%20clase%20de%20prueba%20de%20Flex%20%2B%20Esfero.%20Entiendo%20que%20el%20valor%20es%20$20.000.%20%C2%A1Muchas%20gracias!" class="bg-white border border-stone-200 py-3 text-[8px] font-bold uppercase text-center italic text-nowrap">Prueba $20.000</a>
-                            <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20inscribirme%20al%20Plan%201x%20de%20Flex%20%2B%20Esfero.%20Entiendo%20que%20el%20valor%20es%20$53.000%20mensual.%20%C2%A1Muchas%20gracias!" class="bg-stone-100 border border-stone-200 py-3 text-[8px] font-bold uppercase text-center italic text-stone-500 text-nowrap">Plan 1x $53.000</a>
-                            <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20deseo%20asegurar%20mi%20lugar%20en%20el%20Plan%20Equilibrio%202x%20de%20Flex%20%2B%20Esfero.%20Entiendo%20que%20el%20valor%20es%20$67.000%20mensual.%20%C2%A1Muchas%20gracias!" class="bg-stone-900 text-white py-3 text-[8px] font-bold uppercase col-span-2 text-center italic tracking-widest">Asegurar Cupo (2x) $67.000</a>
-                        </div>
-                    </div>
-                </div>
+            <!-- GRILLA INTERACTIVA DE CUPOS RENDERIZADA POR JS -->
+            <div id="grillaPaginaContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-20 italic">
+                <!-- Se completa dinámicamente desde GRILLA_YOGA -->
+            </div>
 
-                <div class="bg-stone-50 border-t-4 border-stone-900 shadow-sm p-8 flex flex-col transition-all duration-500 cursor-pointer relative overflow-hidden" onclick="toggleYoga(this)">
-                    <div class="absolute top-4 right-4 text-[8px] font-bold uppercase tracking-widest text-stone-300">Ver Planes <i class="fas fa-chevron-down ml-1"></i></div>
-                    <h3 class="text-xl font-bold mb-1 italic tracking-tighter">HATHA YOGA</h3>
-                    <p class="text-stone-400 text-[10px] uppercase font-bold mb-2 tracking-widest italic">Profe Belén</p>
-                    <p class="text-stone-600 text-sm font-bold italic">Martes y Jueves • 18:00 HS</p>
-                    <div class="yoga-content max-h-0 opacity-0 overflow-hidden transition-all duration-700 ease-in-out">
-                        <p class="text-[11px] text-stone-600 italic mt-6 border-l-2 border-stone-900 pl-4 mb-6">Práctica tradicional enfocada en la alineación postural, la respiración consciente y el trabajo corporal sostenido para recuperar la firmeza y serenidad de la mente.</p>
-                        <div class="grid grid-cols-2 gap-2">
-                            <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20reservar%20una%20clase%20de%20prueba%20de%20Hatha%20Yoga%20(18hs).%20Entiendo%20que%20el%20valor%20es%20$20.000.%20%C2%A1Muchas%20gracias!" class="bg-white border border-stone-200 py-3 text-[8px] font-bold uppercase text-center italic text-nowrap">Prueba $20.000</a>
-                            <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20inscribirme%20al%20Plan%201x%20de%20Hatha%20Yoga%20(18hs).%20Entiendo%20que%20el%20valor%20es%20$53.000%20mensual.%20%C2%A1Muchas%20gracias!" class="bg-stone-100 border border-stone-200 py-3 text-[8px] font-bold uppercase text-center italic text-stone-500 text-nowrap">Plan 1x $53.000</a>
-                            <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20deseo%20asegurar%20mi%20lugar%20en%20el%20Plan%20Equilibrio%202x%20de%20Hatha%20Yoga%20(18hs).%20Entiendo%20que%20el%20valor%20es%20$67.000%20mensual.%20%C2%A1Muchas%20gracias!" class="bg-stone-900 text-white py-3 text-[8px] font-bold uppercase col-span-2 text-center italic tracking-widest">Asegurar Cupo (2x) $67.000</a>
-                        </div>
-                    </div>
-                </div>
+            <!-- DETALLE DE PROPUESTAS (TARJETAS DESPLEGABLES) -->
+            <div class="border-t border-stone-200 pt-16">
+                <h3 class="text-center text-2xl md:text-3xl mb-3 italic uppercase font-bold text-stone-900 tracking-tight">Detalle de cada Propuesta</h3>
+                <p class="text-center text-stone-400 text-[10px] uppercase tracking-widest mb-10 font-bold italic">Tocá cada tarjeta para leer el enfoque pedagógico y reservar</p>
 
-                <!-- Nuevo Turno Belén 19:00 HS (Reemplaza horario anterior de Estefy) -->
-                <div class="bg-stone-50 border-t-4 border-amber-700 shadow-sm p-8 flex flex-col transition-all duration-500 cursor-pointer relative overflow-hidden" onclick="toggleYoga(this)">
-                    <div class="absolute top-4 right-4 text-[8px] font-bold uppercase tracking-widest text-amber-700">Nuevo Horario <i class="fas fa-chevron-down ml-1"></i></div>
-                    <h3 class="text-xl font-bold mb-1 italic tracking-tighter">HATHA YOGA • TARDE-NOCHE</h3>
-                    <p class="text-stone-400 text-[10px] uppercase font-bold mb-2 tracking-widest italic">Profe Belén</p>
-                    <p class="text-stone-700 text-sm font-bold italic">Martes y Jueves • 19:00 HS</p>
-                    <div class="yoga-content max-h-0 opacity-0 overflow-hidden transition-all duration-700 ease-in-out">
-                        <p class="text-[11px] text-stone-600 italic mt-6 border-l-2 border-amber-700 pl-4 mb-6">Práctica integral de alineación, respiración y descarga postural para cerrar la jornada laboral. Turno activo durante todo el verano (Diciembre, Enero y Febrero).</p>
-                        <div class="grid grid-cols-2 gap-2">
-                            <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20reservar%20una%20clase%20de%20prueba%20de%20Hatha%20Yoga%20(Martes%20y%20Jueves%2019hs).%20Entiendo%20que%20el%20valor%20es%20$20.000.%20%C2%A1Muchas%20gracias!" class="bg-white border border-stone-200 py-3 text-[8px] font-bold uppercase text-center italic text-nowrap">Prueba $20.000</a>
-                            <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20inscribirme%20al%20Plan%201x%20de%20Hatha%20Yoga%20(Martes%20y%20Jueves%2019hs).%20Entiendo%20que%20el%20valor%20es%20$53.000%20mensual.%20%C2%A1Muchas%20gracias!" class="bg-stone-100 border border-stone-200 py-3 text-[8px] font-bold uppercase text-center italic text-stone-500 text-nowrap">Plan 1x $53.000</a>
-                            <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20deseo%20asegurar%20mi%20lugar%20en%20el%20Plan%20Equilibrio%202x%20de%20Hatha%20Yoga%20(Martes%20y%20Jueves%2019hs).%20Entiendo%20que%20el%20valor%20es%20$67.000%20mensual.%20%C2%A1Muchas%20gracias!" class="bg-stone-900 text-white py-3 text-[8px] font-bold uppercase col-span-2 text-center italic tracking-widest">Asegurar Cupo (2x) $67.000</a>
-                        </div>
-                    </div>
-                </div>
+                <div class="grid md:grid-cols-2 gap-8 italic select-none">
 
-                <div class="bg-stone-50 border-t-4 border-stone-900 shadow-sm p-8 flex flex-col transition-all duration-500 cursor-pointer relative overflow-hidden" onclick="toggleYoga(this)">
-                    <div class="absolute top-4 right-4 text-[8px] font-bold uppercase tracking-widest text-stone-300">Ver Planes <i class="fas fa-chevron-down ml-1"></i></div>
-                    <h3 class="text-xl font-bold mb-1 italic tracking-tighter">CÁPSULA DE MOVIMIENTO</h3>
-                    <p class="text-stone-400 text-[10px] uppercase font-bold mb-2 tracking-widest italic">Profe Luciana</p>
-                    <p class="text-stone-600 text-sm font-bold italic">Lunes • 10:00 HS</p>
-                    <div class="yoga-content max-h-0 opacity-0 overflow-hidden transition-all duration-700 ease-in-out">
-                        <p class="text-[11px] text-stone-600 italic mt-6 border-l-2 border-stone-900 pl-4 mb-6">Sesiones cortas de alta intensidad en movilidad. Diseñadas para despertar el cuerpo al inicio de la semana y mejorar el rango de movimiento articular.</p>
-                        <div class="grid grid-cols-2 gap-2">
-                            <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20reservar%20mi%20clase%20de%20prueba%20para%20C%C3%A1psula%20de%20Movimiento.%20Entiendo%20que%20el%20valor%20es%20$20.000.%20%C2%A1Muchas%20gracias!" class="bg-white border border-stone-200 py-3 text-[8px] font-bold uppercase text-center italic text-nowrap">Prueba $20.000</a>
-                            <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20inscribirme%20al%20Plan%201x%20de%20C%C3%A1psula%20de%20Movimiento.%20Entiendo%20que%20el%20valor%20es%20$53.000%20mensual.%20%C2%A1Muchas%20gracias!" class="bg-stone-900 text-white py-3 text-[8px] font-bold uppercase text-center italic text-nowrap tracking-widest">Plan 1x $53.000</a>
+                    <!-- 1. Yoga Pre-Parto & Gestación -->
+                    <div class="bg-gradient-to-br from-stone-50 to-purple-50 border-t-4 border-purple-400 shadow-sm p-8 flex flex-col transition-all duration-500 cursor-pointer relative overflow-hidden" onclick="toggleYoga(this)">
+                        <div class="absolute top-4 right-4 text-[8px] font-bold uppercase tracking-widest text-purple-400">Ver Propuesta <i class="fas fa-chevron-down ml-1"></i></div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                            <h3 class="text-xl font-bold italic text-stone-900 tracking-tighter uppercase">Yoga Pre-Parto & Gestación</h3>
+                            <span class="bg-emerald-100 text-emerald-900 text-[8px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-widest">6 cupos Lun / 6 cupos Mié</span>
+                        </div>
+                        <p class="text-stone-400 text-[10px] uppercase font-bold mb-2 tracking-widest italic leading-tight">Ignacio Digas (Lic. Obstetricia)</p>
+                        <p class="text-purple-700 text-sm font-bold italic">Lunes 16:00 HS (6 lugares) • Miércoles 17:00 HS (6 lugares)</p>
+                        <div class="yoga-content max-h-0 opacity-0 overflow-hidden transition-all duration-700 ease-in-out">
+                            <div class="space-y-4 text-[11px] text-stone-600 italic mt-6 border-l-2 border-purple-400 pl-4 mb-6">
+                                <p>Un espacio integral para conectar con el cuerpo y la preparación al parto desde una mirada consciente basada en la evidencia médica y la sabiduría ancestral. Acompañamos cada etapa integrando herramientas de consciencia profunda.</p>
+                                <p class="font-bold text-purple-900 bg-purple-50 p-3 rounded-sm italic">"La propuesta es acompañar cada una de las individualidades para que logre su experiencia verdadera y sincera."</p>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20reservar%20una%20clase%20de%20prueba%20de%20Yoga%20Pre-Parto%20%26%20Gestaci%C3%B3n.%20Entiendo%20que%20el%20valor%20es%20$20.000.%20%C2%A1Muchas%20gracias!" class="bg-white border border-purple-200 py-3 text-[8px] font-bold uppercase text-center italic text-nowrap text-purple-900">Prueba $20.000</a>
+                                <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20inscribirme%20al%20Plan%201x%20de%20Yoga%20Pre-Parto%20%26%20Gestaci%C3%B3n.%20Entiendo%20que%20el%20valor%20es%20$53.000%20mensual.%20%C2%A1Muchas%20gracias!" class="bg-purple-50 border border-purple-200 py-3 text-[8px] font-bold uppercase text-center italic text-purple-700 text-nowrap">Plan 1x $53.000</a>
+                                <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20deseo%20asegurar%20mi%20lugar%20en%20el%20Plan%20Equilibrio%202x%20de%20Yoga%20Pre-Parto%20%26%20Gestaci%C3%B3n.%20Entiendo%20que%20el%20valor%20es%20$67.000%20mensual.%20%C2%A1Muchas%20gracias!" class="bg-purple-900 text-white py-3 text-[8px] font-bold uppercase col-span-2 text-center italic tracking-widest">Asegurar Cupo (2x) $67.000</a>
+                            </div>
                         </div>
                     </div>
-                </div>
 
-                <div class="bg-stone-50 border-t-4 border-stone-900 shadow-sm p-8 flex flex-col transition-all duration-500 cursor-pointer relative overflow-hidden" onclick="toggleYoga(this)">
-                    <div class="absolute top-4 right-4 text-[8px] font-bold uppercase tracking-widest text-stone-300">Ver Planes <i class="fas fa-chevron-down ml-1"></i></div>
-                    <h3 class="text-xl font-bold mb-1 italic tracking-tighter uppercase">Stretching</h3>
-                    <p class="text-stone-400 text-[10px] uppercase font-bold mb-2 tracking-widest italic">Profe Belén González</p>
-                    <p class="text-stone-600 text-sm font-bold italic">Viernes • 10:30 HS</p>
-                    <div class="yoga-content max-h-0 opacity-0 overflow-hidden transition-all duration-700 ease-in-out">
-                        <p class="text-[11px] text-stone-600 italic mt-6 border-l-2 border-stone-900 pl-4 mb-6">Técnica enfocada en el estiramiento muscular profundo y la descompresión articular. Un espacio para liberar tensiones acumuladas y mejorar el rango de movimiento de forma consciente.</p>
-                        <div class="grid grid-cols-2 gap-2">
-                            <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20reservar%20una%20clase%20de%20prueba%20de%20Stretching%20con%20Bel%C3%A9n.%20Entiendo%20que%20el%20valor%20es%20$20.000.%20%C2%A1Muchas%20gracias!" class="bg-white border border-stone-200 py-3 text-[8px] font-bold uppercase text-center italic text-nowrap">Prueba $20.000</a>
-                            <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20inscribirme%20al%20Plan%201x%20de%20Stretching%20con%20Bel%C3%A9n.%20Entiendo%20que%20el%20valor%20es%20$53.000%20mensual.%20%C2%A1Muchas%20gracias!" class="bg-stone-900 text-white py-3 text-[8px] font-bold uppercase text-center italic text-nowrap tracking-widest">Plan 1x $53.000</a>
+                    <!-- 2. Yoga Integral Dinámico -->
+                    <div class="bg-stone-50 border-t-4 border-stone-900 shadow-sm p-8 flex flex-col transition-all duration-500 cursor-pointer relative overflow-hidden" onclick="toggleYoga(this)">
+                        <div class="absolute top-4 right-4 text-[8px] font-bold uppercase tracking-widest text-stone-400">Ver Planes <i class="fas fa-chevron-down ml-1"></i></div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                            <h3 class="text-xl font-bold italic tracking-tighter">YOGA INTEGRAL DINÁMICO</h3>
+                            <span class="bg-emerald-100 text-emerald-900 text-[8px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-widest">6 cupos disponibles</span>
+                        </div>
+                        <p class="text-stone-400 text-[10px] uppercase font-bold mb-2 tracking-widest italic">Profe Luciana</p>
+                        <p class="text-stone-600 text-sm font-bold italic">Lunes y Miércoles • 18:00 HS</p>
+                        <div class="yoga-content max-h-0 opacity-0 overflow-hidden transition-all duration-700 ease-in-out">
+                            <p class="text-[11px] text-stone-600 italic mt-6 border-l-2 border-stone-900 pl-4 mb-6">Práctica activa que busca el equilibrio entre fuerza y flexibilidad. Se fluye a través de asanas coordinadas con la respiración para revitalizar el cuerpo y calmar la mente.</p>
+                            <div class="grid grid-cols-2 gap-2">
+                                <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20reservar%20una%20clase%20de%20prueba%20de%20Yoga%20Integral%20Din%C3%A1mico.%20Entiendo%20que%20el%20valor%20es%20$20.000.%20%C2%A1Muchas%20gracias!" class="bg-white border border-stone-200 py-3 text-[8px] font-bold uppercase text-center italic text-nowrap">Prueba $20.000</a>
+                                <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20inscribirme%20al%20Plan%201x%20de%20Yoga%20Integral%20Din%C3%A1mico.%20Entiendo%20que%20el%20valor%20es%20$53.000%20mensual.%20%C2%A1Muchas%20gracias!" class="bg-stone-100 border border-stone-200 py-3 text-[8px] font-bold uppercase text-center italic text-stone-500 text-nowrap">Plan 1x $53.000</a>
+                                <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20deseo%20asegurar%20mi%20lugar%20en%20el%20Plan%20Equilibrio%202x%20de%20Yoga%20Integral%20Din%C3%A1mico.%20Entiendo%20que%20el%20valor%20es%20$67.000%20mensual.%20%C2%A1Muchas%20gracias!" class="bg-stone-900 text-white py-3 text-[8px] font-bold uppercase col-span-2 text-center italic tracking-widest">Asegurar Cupo (2x) $67.000</a>
+                            </div>
                         </div>
                     </div>
+
+                    <!-- 3. Hatha Yoga & Meditación (18:00 HS) -->
+                    <div class="bg-stone-50 border-t-4 border-stone-900 shadow-sm p-8 flex flex-col transition-all duration-500 cursor-pointer relative overflow-hidden" onclick="toggleYoga(this)">
+                        <div class="absolute top-4 right-4 text-[8px] font-bold uppercase tracking-widest text-stone-400">Ver Planes <i class="fas fa-chevron-down ml-1"></i></div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                            <h3 class="text-xl font-bold italic tracking-tighter">HATHA YOGA & MEDITACIÓN</h3>
+                            <span class="bg-emerald-100 text-emerald-900 text-[8px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-widest">4 cupos disponibles</span>
+                        </div>
+                        <p class="text-stone-400 text-[10px] uppercase font-bold mb-2 tracking-widest italic">Profe Belén González</p>
+                        <p class="text-stone-600 text-sm font-bold italic">Martes y Jueves • 18:00 HS</p>
+                        <div class="yoga-content max-h-0 opacity-0 overflow-hidden transition-all duration-700 ease-in-out">
+                            <p class="text-[11px] text-stone-600 italic mt-6 border-l-2 border-stone-900 pl-4 mb-6">Práctica tradicional enfocada en la alineación postural, la respiración consciente (Pranayama), meditación y el trabajo corporal sostenido para recuperar la firmeza y serenidad de la mente.</p>
+                            <div class="grid grid-cols-2 gap-2">
+                                <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20reservar%20una%20clase%20de%20prueba%20de%20Hatha%20Yoga%20(18hs).%20Entiendo%20que%20el%20valor%20es%20$20.000.%20%C2%A1Muchas%20gracias!" class="bg-white border border-stone-200 py-3 text-[8px] font-bold uppercase text-center italic text-nowrap">Prueba $20.000</a>
+                                <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20inscribirme%20al%20Plan%201x%20de%20Hatha%20Yoga%20(18hs).%20Entiendo%20que%20el%20valor%20es%20$53.000%20mensual.%20%C2%A1Muchas%20gracias!" class="bg-stone-100 border border-stone-200 py-3 text-[8px] font-bold uppercase text-center italic text-stone-500 text-nowrap">Plan 1x $53.000</a>
+                                <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20deseo%20asegurar%20mi%20lugar%20en%20el%20Plan%20Equilibrio%202x%20de%20Hatha%20Yoga%20(18hs).%20Entiendo%20que%20el%20valor%20es%20$67.000%20mensual.%20%C2%A1Muchas%20gracias!" class="bg-stone-900 text-white py-3 text-[8px] font-bold uppercase col-span-2 text-center italic tracking-widest">Asegurar Cupo (2x) $67.000</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 4. Hatha Yoga Tarde-Noche (19:00 HS) -->
+                    <div class="bg-stone-50 border-t-4 border-amber-700 shadow-sm p-8 flex flex-col transition-all duration-500 cursor-pointer relative overflow-hidden" onclick="toggleYoga(this)">
+                        <div class="absolute top-4 right-4 text-[8px] font-bold uppercase tracking-widest text-amber-700">Ver Planes <i class="fas fa-chevron-down ml-1"></i></div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                            <h3 class="text-xl font-bold italic tracking-tighter">HATHA YOGA • TARDE-NOCHE</h3>
+                            <span class="bg-emerald-100 text-emerald-900 text-[8px] px-2.5 py-0.5 rounded-full font-bold uppercase tracking-widest">5 cupos disponibles</span>
+                        </div>
+                        <p class="text-stone-400 text-[10px] uppercase font-bold mb-2 tracking-widest italic">Profe Belén González</p>
+                        <p class="text-stone-700 text-sm font-bold italic">Martes y Jueves • 19:00 HS</p>
+                        <div class="yoga-content max-h-0 opacity-0 overflow-hidden transition-all duration-700 ease-in-out">
+                            <p class="text-[11px] text-stone-600 italic mt-6 border-l-2 border-amber-700 pl-4 mb-6">Práctica integral de alineación, respiración, meditación y descarga postural para cerrar la jornada laboral. Turno activo durante todo el verano (Diciembre, Enero y Febrero).</p>
+                            <div class="grid grid-cols-2 gap-2">
+                                <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20reservar%20una%20clase%20de%20prueba%20de%20Hatha%20Yoga%20(Martes%20y%20Jueves%2019hs).%20Entiendo%20que%20el%20valor%20es%20$20.000.%20%C2%A1Muchas%20gracias!" class="bg-white border border-stone-200 py-3 text-[8px] font-bold uppercase text-center italic text-nowrap">Prueba $20.000</a>
+                                <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20quisiera%20inscribirme%20al%20Plan%201x%20de%20Hatha%20Yoga%20(Martes%20y%20Jueves%2019hs).%20Entiendo%20que%20el%20valor%20es%20$53.000%20mensual.%20%C2%A1Muchas%20gracias!" class="bg-stone-100 border border-stone-200 py-3 text-[8px] font-bold uppercase text-center italic text-stone-500 text-nowrap">Plan 1x $53.000</a>
+                                <a href="https://wa.me/541176194825?text=Hola%20Gast%C3%B3n!%20%F0%9F%91%8B%20%C2%BFC%C3%B3mo%20est%C3%A1s%3F%20Por%20favor%2C%20deseo%20asegurar%20mi%20lugar%20en%20el%20Plan%20Equilibrio%202x%20de%20Hatha%20Yoga%20(Martes%20y%20Jueves%2019hs).%20Entiendo%20que%20el%20valor%20es%20$67.000%20mensual.%20%C2%A1Muchas%20gracias!" class="bg-stone-900 text-white py-3 text-[8px] font-bold uppercase col-span-2 text-center italic tracking-widest">Asegurar Cupo (2x) $67.000</a>
+                            </div>
+                        </div>
+                    </div>
+
                 </div>
-                
             </div>
         </div>
-</section>
+    </section>
 
-<section class="py-24 px-6 bg-stone-50 border-t border-stone-200 italic text-stone-900">
+    <section class="py-24 px-6 bg-stone-50 border-t border-stone-200 italic text-stone-900">
         <div class="max-w-4xl mx-auto">
             <h2 class="text-3xl md:text-5xl font-bold mb-12 uppercase text-center tracking-tighter italic">FAQ & Políticas del Dojo</h2>
             
@@ -297,6 +357,9 @@
             <div class="flex flex-col justify-center items-center md:items-start text-center md:text-left text-stone-900">
                 <p class="text-xs font-bold uppercase tracking-widest mb-2">Sede Lanús Oeste Centro</p>
                 <p class="text-xs text-stone-500">Gdor. Carlos Tejedor 335.</p>
+                <button onclick="openModalGrilla()" class="mt-3 text-[10px] uppercase font-bold tracking-widest text-stone-900 underline underline-offset-4 hover:text-stone-600">
+                    Abrir Buscador de Cupos y Horarios
+                </button>
             </div>
         </div>
         <div class="border-t border-stone-200 pt-16 mt-16 text-stone-900 text-[10px] font-bold tracking-widest flex flex-wrap justify-center gap-x-12 gap-y-8 italic text-center">
@@ -322,26 +385,130 @@
         <i class="fab fa-whatsapp"></i>
     </a>
 
-    <!-- BADGE FLOTANTE DISPARADOR DE PLANES Y COMBO VERANO (NO INVASIVO) -->
-    <div id="floatingPlanesTrigger" class="fixed bottom-8 left-6 z-40 max-w-[280px] sm:max-w-xs bg-stone-900/95 backdrop-blur-md text-white p-4 rounded-2xl shadow-2xl border border-stone-700 transition-all duration-500 transform hover:scale-[1.02]">
+    <!-- BADGE FLOTANTE UNIFICADO: GRILLA CON CUPOS + COMPARTIR + PLANES -->
+    <div id="floatingPlanesTrigger" class="fixed bottom-8 left-6 z-40 max-w-[295px] sm:max-w-xs bg-stone-900/95 backdrop-blur-md text-white p-4 rounded-2xl shadow-2xl border border-stone-700 transition-all duration-500">
         <button onclick="document.getElementById('floatingPlanesTrigger').style.display='none'" class="absolute top-2.5 right-2.5 text-stone-400 hover:text-white transition-colors text-xs p-1" title="Cerrar">
             <i class="fas fa-times text-sm"></i>
         </button>
         <div class="flex items-center gap-2 mb-1.5">
-            <span class="w-2 h-2 bg-amber-400 rounded-full animate-ping"></span>
-            <span class="text-[9px] uppercase tracking-[0.25em] text-amber-300 font-bold italic">Aranceles & Verano</span>
+            <span class="w-2 h-2 bg-emerald-400 rounded-full animate-ping"></span>
+            <span class="text-[9px] uppercase tracking-[0.25em] text-amber-300 font-bold italic">Cupos & Aranceles</span>
         </div>
-        <h4 class="brand-font text-sm text-white font-bold mb-1 leading-snug">Planes Yoga & Combo HIIT</h4>
-        <p class="text-xs text-stone-300 italic mb-3">
-            Pases mensuales 1x / 2x y beneficio exclusivo <strong>+$20.000</strong> para alumnos de Calistenia.
+        <h4 class="brand-font text-sm text-white font-bold mb-1 leading-snug">Grilla Yoga & Combo HIIT</h4>
+        <p class="text-[11px] text-stone-300 italic mb-3 leading-relaxed">
+            Filtrá por día, profe o práctica, consultá cupos y pedí tu lugar por WhatsApp.
         </p>
-        <button onclick="openModalPlanes()" class="w-full text-center bg-white text-stone-900 py-2 px-3 rounded-lg text-[10px] uppercase font-bold tracking-widest hover:bg-stone-200 transition italic shadow-sm">
-            Seleccionar Plan
+        <div class="grid grid-cols-5 gap-1.5">
+            <button onclick="openModalGrilla()" class="col-span-3 text-center bg-white text-stone-900 py-2 px-2.5 rounded-lg text-[9px] uppercase font-bold tracking-widest hover:bg-stone-200 transition italic shadow-sm">
+                Grilla y Cupos
+            </button>
+            <button onclick="openModalPlanes()" class="col-span-2 text-center bg-stone-800 border border-stone-600 text-white py-2 px-2 rounded-lg text-[9px] uppercase font-bold tracking-widest hover:bg-stone-700 transition italic">
+                Planes
+            </button>
+        </div>
+        <button onclick="compartirGrilla(false)" class="mt-2 w-full text-center text-[9px] uppercase tracking-widest text-stone-300 hover:text-white pt-1.5 border-t border-stone-800 flex items-center justify-center gap-1.5 transition italic">
+            <i class="fas fa-share-nodes text-amber-300"></i> Compartir Grilla por IG / WA
         </button>
     </div>
 
-    <!-- MODAL FLOTANTE INTERACTIVO DE PLANES Y COMBO VERANO -->
-    <div id="modalPlanes" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-all duration-300 flex items-center justify-center p-4">
+    <!-- MODAL FLOTANTE 1: GRILLA INTERACTIVA CON CUPOS, FILTROS Y GENERADOR DE WHATSAPP -->
+    <div id="modalGrilla" class="modal-overlay fixed inset-0 bg-black/75 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-all duration-300 flex items-center justify-center p-3 sm:p-4">
+        <div class="modal-card bg-[#fdfbf9] w-full max-w-4xl max-h-[92vh] overflow-y-auto rounded-2xl p-5 md:p-8 border border-stone-200 shadow-2xl transform scale-95 transition-all duration-300 italic text-stone-900 relative">
+            
+            <div class="flex items-center justify-between border-b border-stone-200 pb-4 mb-6">
+                <div>
+                    <span class="bg-emerald-50 text-emerald-800 text-[9px] font-bold uppercase tracking-widest px-3 py-1 rounded-full border border-emerald-200">
+                        Disponibilidad Actualizada
+                    </span>
+                    <h3 class="text-2xl md:text-3xl font-bold uppercase tracking-tight text-stone-900 mt-1.5">
+                        Grilla Horaria & Cupos de Yoga
+                    </h3>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="compartirGrilla(true)" class="bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-300 px-3.5 py-2 rounded-lg text-[10px] uppercase font-bold tracking-widest transition flex items-center gap-1.5" title="Copiar enlace filtrado para compartir">
+                        <i class="fas fa-share-nodes"></i> <span class="hidden sm:inline">Compartir</span>
+                    </button>
+                    <button onclick="closeModalGrilla()" class="text-stone-400 hover:text-stone-900 text-xl font-bold p-2" title="Cerrar">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Filtros dentro del Flotante -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5 bg-white p-4 rounded-xl border border-stone-200">
+                <div>
+                    <label class="block text-[9px] uppercase tracking-widest text-stone-400 font-bold mb-1">Día de la semana</label>
+                    <select id="modalFilterDia" onchange="renderGrillaModal()" class="w-full bg-[#fdfbf9] border border-stone-300 rounded-lg px-3 py-2 text-xs font-bold text-stone-900">
+                        <option value="todos">Todos los días (Lun a Jue)</option>
+                        <option value="Lunes">Lunes</option>
+                        <option value="Martes">Martes</option>
+                        <option value="Miércoles">Miércoles</option>
+                        <option value="Jueves">Jueves</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[9px] uppercase tracking-widest text-stone-400 font-bold mb-1">Profe</label>
+                    <select id="modalFilterProfe" onchange="renderGrillaModal()" class="w-full bg-[#fdfbf9] border border-stone-300 rounded-lg px-3 py-2 text-xs font-bold text-stone-900">
+                        <option value="todos">Todas/os los profes</option>
+                        <option value="Belén">Belén González</option>
+                        <option value="Luciana">Luciana</option>
+                        <option value="Ignacio">Ignacio Digas</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[9px] uppercase tracking-widest text-stone-400 font-bold mb-1">Práctica / Cupos</label>
+                    <select id="modalFilterClase" onchange="renderGrillaModal()" class="w-full bg-[#fdfbf9] border border-stone-300 rounded-lg px-3 py-2 text-xs font-bold text-stone-900">
+                        <option value="todos">Todas las prácticas</option>
+                        <option value="con-cupo">Solo con cupos disponibles</option>
+                        <option value="Hatha Yoga">Hatha Yoga & Meditación</option>
+                        <option value="Yoga Integral">Yoga Integral Dinámico</option>
+                        <option value="Pre-Parto">Yoga Pre-Parto & Gestación</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Listado Seleccionable de Clases -->
+            <div id="grillaModalLista" class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
+                <!-- Renderizado dinámico -->
+            </div>
+
+            <!-- PANEL DE RESERVA CORDIAL POR WHATSAPP SEGÚN SELECCIÓN -->
+            <div id="reservaSeleccionBox" class="bg-stone-900 text-white rounded-xl p-5 md:p-6 border border-stone-700 shadow-xl">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-stone-700 pb-4 mb-4">
+                    <div>
+                        <span class="text-[9px] uppercase tracking-[0.25em] text-amber-300 font-bold block">Tu Selección Actual</span>
+                        <h4 id="selClaseTitulo" class="text-xl font-bold text-white mt-0.5">Seleccioná una clase arriba</h4>
+                        <p id="selClaseDetalle" class="text-xs text-stone-300 mt-0.5">Elegí un horario y profe para generar tu solicitud de lugar por WhatsApp.</p>
+                    </div>
+                    <div class="w-full md:w-64">
+                        <label class="block text-[9px] uppercase tracking-widest text-stone-400 font-bold mb-1">Modalidad / Plan</label>
+                        <select id="selModalidadPlan" onchange="actualizarMensajeWhatsApp()" class="w-full bg-stone-800 border border-stone-600 rounded-lg px-3 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-amber-400">
+                            <!-- Opciones dinámicas según la clase elegida -->
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Vista previa del saludo cordial -->
+                <div class="bg-stone-800/80 border border-stone-700 rounded-lg p-3.5 mb-4">
+                    <p class="text-[9px] uppercase tracking-widest text-stone-400 font-bold mb-1">Vista previa del mensaje cordial a enviar:</p>
+                    <p id="waPreviewText" class="text-xs text-stone-200 leading-relaxed select-all"></p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <a id="waEnviarSeleccionBtn" href="https://wa.me/541176194825" target="_blank" class="flex-1 bg-[#25d366] hover:bg-[#20bd5a] text-stone-950 py-3.5 px-5 rounded-xl text-xs uppercase font-bold tracking-widest text-center transition shadow-lg flex items-center justify-center gap-2">
+                        <i class="fab fa-whatsapp text-lg"></i> Pedir Lugar por WhatsApp
+                    </a>
+                    <button onclick="copiarMensajeSeleccion()" class="bg-stone-800 hover:bg-stone-700 border border-stone-600 text-white py-3.5 px-5 rounded-xl text-[10px] uppercase font-bold tracking-widest transition flex items-center justify-center gap-2">
+                        <i class="far fa-copy"></i> Copiar Texto
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MODAL FLOTANTE 2: PLANES Y COMBO VERANO -->
+    <div id="modalPlanes" class="modal-overlay fixed inset-0 bg-black/70 backdrop-blur-sm z-50 opacity-0 pointer-events-none transition-all duration-300 flex items-center justify-center p-4">
         <div class="modal-card bg-[#fdfbf9] w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-xl p-6 md:p-10 border border-stone-200 shadow-2xl transform scale-95 transition-all duration-300 italic text-stone-900 relative">
             
             <button onclick="closeModalPlanes()" class="absolute top-6 right-6 text-stone-400 hover:text-stone-900 text-xl font-bold p-2" title="Cerrar">
@@ -384,7 +551,7 @@
                         <p class="text-xs text-stone-600 mb-4">Ideal para sostener continuidad postural, respiración y descarga semanal.</p>
                         <ul class="text-xs space-y-2 text-stone-700 border-t border-stone-100 pt-3 font-medium">
                             <li>• 2 clases semanales fijas en el turno elegido</li>
-                            <li>• Válido para Hatha Yoga, Integral Dinámico, Flex + Esfero o Pre-Parto</li>
+                            <li>• Válido para Hatha Yoga, Yoga Integral Dinámico o Yoga Pre-Parto</li>
                             <li>• Cupo reservado por mes calendario</li>
                         </ul>
                     </div>
@@ -399,7 +566,7 @@
                     <div>
                         <div class="flex justify-between items-start mb-2">
                             <span class="text-[10px] font-bold uppercase tracking-wider text-amber-900">Adicional Verano Yoga (2x)</span>
-                            <span class="text-[9px] bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded font-bold uppercase">8 Cupos Promo</span>
+                            <span class="text-[9px] bg-amber-100 text-amber-900 border border-amber-300 px-2 py-0.5 rounded font-bold uppercase">5 Cupos Disponibles</span>
                         </div>
                         <div class="text-3xl font-bold text-stone-900 mb-2">+$20.000 <span class="text-xs text-stone-500 font-light">/mes sobre abono HIIT</span></div>
                         <p class="text-xs text-stone-700 mb-4">Sumá 2 clases semanales de Hatha Yoga con la profe Belén los <strong>Martes y Jueves a las 19:00 HS</strong>.</p>
@@ -424,8 +591,8 @@
                         <div class="text-3xl font-bold text-stone-900 mb-2">$53.000 <span class="text-xs text-stone-500 font-light">/mes</span></div>
                         <p class="text-xs text-stone-600 mb-4">Una práctica semanal fija para mantener movilidad y calma mental.</p>
                         <ul class="text-xs space-y-2 text-stone-600 border-t border-stone-100 pt-3">
-                            <li>• 1 clase semanal fija en cualquiera de los turnos activos</li>
-                            <li>• Incluye Hatha Yoga, Dinámico, Flex + Esfero, Stretching o Cápsula</li>
+                            <li>• 1 clase semanal fija en cualquiera de los turnos activos de Yoga</li>
+                            <li>• Incluye Hatha Yoga, Yoga Integral Dinámico o Yoga Pre-Parto</li>
                             <li>• Cupo reservado por mes calendario</li>
                         </ul>
                     </div>
@@ -444,7 +611,7 @@
                         <div class="text-3xl font-bold text-stone-900 mb-2">$20.000</div>
                         <p class="text-xs text-stone-600 mb-4">Para conocer el espacio, probar la propuesta con la profe o asistir de forma puntual.</p>
                         <ul class="text-xs space-y-2 text-stone-600 border-t border-stone-200 pt-3">
-                            <li>• Válida para cualquiera de las propuestas de la grilla</li>
+                            <li>• Válida para cualquiera de las propuestas de Yoga</li>
                             <li>• Requiere declaración previa de salud</li>
                         </ul>
                     </div>
@@ -463,6 +630,348 @@
     </div>
 
     <script>
+        /* =========================================================================
+           CONFIGURACIÓN CENTRAL DE CUPOS Y HORARIOS DE YOGA
+           - estado: "disponible" | "ultimos" | "completo"
+           - cupos: cantidad de lugares disponibles hoy
+           ========================================================================= */
+        const TELEFONO_WA = "541176194825";
+
+        const GRILLA_YOGA = [
+            {
+                id: "hatha-18",
+                actividad: "Hatha Yoga & Meditación",
+                profe: "Belén González",
+                profeKey: "Belén",
+                dias: ["Martes", "Jueves"],
+                horarioTexto: "Martes y Jueves • 18:00 HS",
+                cupos: 4,
+                estado: "disponible",
+                nota: "Alineación postural, respiración consciente (Pranayama) y meditación.",
+                planes: [
+                    "Clase de prueba ($20.000)",
+                    "Plan 1 vez por semana ($53.000/mes)",
+                    "Plan 2 veces por semana ($67.000/mes)"
+                ]
+            },
+            {
+                id: "hatha-19",
+                actividad: "Hatha Yoga • Tarde-Noche",
+                profe: "Belén González",
+                profeKey: "Belén",
+                dias: ["Martes", "Jueves"],
+                horarioTexto: "Martes y Jueves • 19:00 HS",
+                cupos: 5,
+                estado: "disponible",
+                nota: "Descarga postural post-trabajo. Incluye promo Combo HIIT (+$20.000).",
+                planes: [
+                    "Clase de prueba ($20.000)",
+                    "Plan 1 vez por semana ($53.000/mes)",
+                    "Plan 2 veces por semana ($67.000/mes)",
+                    "Adicional Verano alumnos HIIT (+$20.000/mes)"
+                ]
+            },
+            {
+                id: "integral-luciana",
+                actividad: "Yoga Integral Dinámico",
+                profe: "Luciana",
+                profeKey: "Luciana",
+                dias: ["Lunes", "Miércoles"],
+                horarioTexto: "Lunes y Miércoles • 18:00 HS",
+                cupos: 6,
+                estado: "disponible",
+                nota: "Práctica activa fluida coordinada con la respiración.",
+                planes: [
+                    "Clase de prueba ($20.000)",
+                    "Plan 1 vez por semana ($53.000/mes)",
+                    "Plan 2 veces por semana ($67.000/mes)"
+                ]
+            },
+            {
+                id: "preparto-lunes",
+                actividad: "Yoga Pre-Parto & Gestación (Lunes)",
+                profe: "Ignacio Digas (Lic. Obstetricia)",
+                profeKey: "Ignacio",
+                dias: ["Lunes"],
+                horarioTexto: "Lunes • 16:00 HS",
+                cupos: 6,
+                estado: "disponible",
+                nota: "Acompañamiento consciente basado en evidencia médica y preparación al parto.",
+                planes: [
+                    "Clase de prueba ($20.000)",
+                    "Plan 1 vez por semana - Lunes ($53.000/mes)",
+                    "Plan 2 veces por semana - Lun y Mié ($67.000/mes)"
+                ]
+            },
+            {
+                id: "preparto-miercoles",
+                actividad: "Yoga Pre-Parto & Gestación (Miércoles)",
+                profe: "Ignacio Digas (Lic. Obstetricia)",
+                profeKey: "Ignacio",
+                dias: ["Miércoles"],
+                horarioTexto: "Miércoles • 17:00 HS",
+                cupos: 6,
+                estado: "disponible",
+                nota: "Acompañamiento consciente basado en evidencia médica y preparación al parto.",
+                planes: [
+                    "Clase de prueba ($20.000)",
+                    "Plan 1 vez por semana - Miércoles ($53.000/mes)",
+                    "Plan 2 veces por semana - Lun y Mié ($67.000/mes)"
+                ]
+            }
+        ];
+
+        let claseSeleccionadaId = GRILLA_YOGA[0].id;
+
+        function getBadgeCupoHTML(item) {
+            if (item.estado === "completo" || item.cupos <= 0) {
+                return `<span class="inline-flex items-center gap-1.5 bg-red-50 text-red-700 border border-red-200 px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider">
+                    <span class="w-1.5 h-1.5 rounded-full bg-red-600"></span> Cupo Completo (Lista de espera)
+                </span>`;
+            }
+            if (item.estado === "ultimos" || item.cupos <= 2) {
+                return `<span class="inline-flex items-center gap-1.5 bg-amber-50 text-amber-800 border border-amber-300 px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-500 animate-pulse"></span> Últimos ${item.cupos} lugares
+                </span>`;
+            }
+            return `<span class="inline-flex items-center gap-1.5 bg-emerald-50 text-emerald-800 border border-emerald-200 px-2.5 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> ${item.cupos} lugares disponibles
+            </span>`;
+        }
+
+        function filtrarLista(dia, profe, clase) {
+            return GRILLA_YOGA.filter(item => {
+                const matchDia = dia === "todos" || item.dias.includes(dia);
+                const matchProfe = profe === "todos" || item.profeKey === profe;
+                let matchClase = true;
+                if (clase === "con-cupo") {
+                    matchClase = item.estado !== "completo" && item.cupos > 0;
+                } else if (clase !== "todos") {
+                    matchClase = item.actividad.toLowerCase().includes(clase.toLowerCase());
+                }
+                return matchDia && matchProfe && matchClase;
+            });
+        }
+
+        function renderGrillaPagina() {
+            const dia = document.getElementById("pageFilterDia").value;
+            const profe = document.getElementById("pageFilterProfe").value;
+            const clase = document.getElementById("pageFilterClase").value;
+
+            const filtradas = filtrarLista(dia, profe, clase);
+            const container = document.getElementById("grillaPaginaContainer");
+            const counter = document.getElementById("pageResultadosCount");
+
+            counter.innerText = filtradas.length === 1 
+                ? "Mostrando 1 turno coincidente" 
+                : `Mostrando ${filtradas.length} turnos coincidentes`;
+
+            if (filtradas.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-full bg-stone-50 border border-stone-200 rounded-xl p-10 text-center">
+                        <p class="text-sm font-bold text-stone-800 mb-2">No hay clases con esa combinación exacta de filtros.</p>
+                        <p class="text-xs text-stone-500 mb-4">Probá cambiando el día o la profe para ver todos los horarios activos.</p>
+                        <button onclick="resetFiltrosPagina()" class="bg-stone-900 text-white px-6 py-2.5 rounded-lg text-[10px] uppercase font-bold tracking-widest">Ver toda la grilla</button>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = filtradas.map(item => {
+                const esCompleto = item.estado === "completo" || item.cupos <= 0;
+                return `
+                <div class="bg-[#fdfbf9] border ${esCompleto ? 'border-stone-200 opacity-85' : 'border-stone-300 hover:border-stone-900'} rounded-xl p-6 flex flex-col justify-between transition-all shadow-sm">
+                    <div>
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            ${getBadgeCupoHTML(item)}
+                            <span class="text-[10px] font-bold uppercase tracking-widest text-stone-400">${item.dias.join(" / ")}</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-stone-900 tracking-tight leading-snug mb-1">${item.actividad}</h3>
+                        <p class="text-[11px] font-bold uppercase tracking-widest text-stone-500 mb-2">Profe ${item.profe}</p>
+                        <p class="text-sm font-bold text-stone-800 mb-3"><i class="far fa-clock mr-1.5 text-stone-400"></i>${item.horarioTexto}</p>
+                        <p class="text-xs text-stone-600 leading-relaxed mb-5">${item.nota}</p>
+                    </div>
+                    <button onclick="abrirSeleccionEnModal('${item.id}')" class="w-full ${esCompleto ? 'bg-stone-200 text-stone-700 hover:bg-stone-300' : 'bg-stone-900 text-white hover:bg-stone-700'} py-3 px-4 rounded-lg text-[10px] uppercase font-bold tracking-widest transition flex items-center justify-center gap-2">
+                        <i class="fab fa-whatsapp text-sm ${esCompleto ? 'text-stone-600' : 'text-emerald-400'}"></i>
+                        ${esCompleto ? 'Anotarme en Lista de Espera' : 'Elegir Plan y Pedir Lugar'}
+                    </button>
+                </div>`;
+            }).join("");
+        }
+
+        function resetFiltrosPagina() {
+            document.getElementById("pageFilterDia").value = "todos";
+            document.getElementById("pageFilterProfe").value = "todos";
+            document.getElementById("pageFilterClase").value = "todos";
+            renderGrillaPagina();
+        }
+
+        function renderGrillaModal() {
+            const dia = document.getElementById("modalFilterDia").value;
+            const profe = document.getElementById("modalFilterProfe").value;
+            const clase = document.getElementById("modalFilterClase").value;
+
+            const filtradas = filtrarLista(dia, profe, clase);
+            const lista = document.getElementById("grillaModalLista");
+
+            if (filtradas.length === 0) {
+                lista.innerHTML = `
+                    <div class="col-span-full bg-white border border-stone-200 rounded-xl p-6 text-center text-xs text-stone-600">
+                        No encontramos clases con ese filtro. Probá seleccionar "Todos los días" o "Todas/os los profes".
+                    </div>`;
+                return;
+            }
+
+            if (!filtradas.some(i => i.id === claseSeleccionadaId)) {
+                claseSeleccionadaId = filtradas[0].id;
+            }
+
+            lista.innerHTML = filtradas.map(item => {
+                const isSelected = item.id === claseSeleccionadaId;
+                return `
+                <div onclick="seleccionarClaseModal('${item.id}')" class="cursor-pointer rounded-xl p-4 border-2 transition-all ${isSelected ? 'bg-white border-stone-900 shadow-md' : 'bg-white/70 border-stone-200 hover:border-stone-400'}">
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        ${getBadgeCupoHTML(item)}
+                        <span class="text-[10px] font-bold uppercase tracking-widest ${isSelected ? 'text-stone-900' : 'text-stone-400'}">
+                            ${isSelected ? '<i class="fas fa-check-circle mr-1"></i>Seleccionado' : 'Tocar para elegir'}
+                        </span>
+                    </div>
+                    <h4 class="text-base font-bold text-stone-900 leading-tight">${item.actividad}</h4>
+                    <p class="text-[11px] text-stone-500 font-bold uppercase tracking-wider mt-0.5">Profe ${item.profe}</p>
+                    <p class="text-xs font-bold text-stone-800 mt-1.5">${item.horarioTexto}</p>
+                </div>`;
+            }).join("");
+
+            cargarOpcionesPlanSeleccion();
+        }
+
+        function seleccionarClaseModal(id) {
+            claseSeleccionadaId = id;
+            renderGrillaModal();
+        }
+
+        function cargarOpcionesPlanSeleccion() {
+            const item = GRILLA_YOGA.find(c => c.id === claseSeleccionadaId);
+            if (!item) return;
+
+            const esCompleto = item.estado === "completo" || item.cupos <= 0;
+            document.getElementById("selClaseTitulo").innerText = `${item.actividad} (${item.horarioTexto})`;
+            document.getElementById("selClaseDetalle").innerText = `Profe ${item.profe} • ${esCompleto ? 'Actualmente sin cupos libres (podés pedir lista de espera)' : `${item.cupos} lugares disponibles en el salón`}`;
+
+            const selectPlan = document.getElementById("selModalidadPlan");
+            const opciones = esCompleto 
+                ? ["Lista de espera para próximo lugar disponible", ...item.planes]
+                : item.planes;
+
+            selectPlan.innerHTML = opciones.map(op => `<option value="${op}">${op}</option>`).join("");
+            actualizarMensajeWhatsApp();
+        }
+
+        function actualizarMensajeWhatsApp() {
+            const item = GRILLA_YOGA.find(c => c.id === claseSeleccionadaId);
+            if (!item) return;
+
+            const planElegido = document.getElementById("selModalidadPlan").value;
+            const esCompleto = item.estado === "completo" || item.cupos <= 0;
+
+            const textoCordial = esCompleto
+                ? `¡Hola Gastón! 👋 ¿Cómo estás? Estuve mirando la grilla de Yoga en Espacio INYO y vi que *${item.actividad}* con *${item.profe}* (${item.horarioTexto}) está completa. Por favor, ¿me podrías anotar en lista de espera (${planElegido})? ¡Muchas gracias!`
+                : `¡Hola Gastón! 👋 ¿Cómo estás? Estuve mirando la grilla de Yoga en Espacio INYO y quisiera pedir un lugar en *${item.actividad}* con *${item.profe}* los *${item.horarioTexto}* (${planElegido}). Te cuento si tengo alguna lesión o es mi primera vez: `;
+
+            document.getElementById("waPreviewText").innerText = textoCordial;
+            document.getElementById("waEnviarSeleccionBtn").href = `https://wa.me/${TELEFONO_WA}?text=${encodeURIComponent(textoCordial)}`;
+        }
+
+        function copiarMensajeSeleccion() {
+            const texto = document.getElementById("waPreviewText").innerText;
+            navigator.clipboard.writeText(texto).then(() => {
+                mostrarToast("¡Texto cordial copiado para pegar en WhatsApp o IG!");
+            });
+        }
+
+        function abrirSeleccionEnModal(id) {
+            claseSeleccionadaId = id;
+            openModalGrilla();
+        }
+
+        function openModalGrilla() {
+            const modal = document.getElementById("modalGrilla");
+            modal.classList.add("show");
+            document.body.style.overflow = "hidden";
+            renderGrillaModal();
+        }
+
+        function closeModalGrilla() {
+            const modal = document.getElementById("modalGrilla");
+            modal.classList.remove("show");
+            document.body.style.overflow = "auto";
+        }
+
+        document.getElementById("modalGrilla").addEventListener("click", function(e) {
+            if (e.target === this) closeModalGrilla();
+        });
+
+        function compartirGrilla(desdeModal) {
+            const dia = document.getElementById(desdeModal ? "modalFilterDia" : "pageFilterDia").value;
+            const profe = document.getElementById(desdeModal ? "modalFilterProfe" : "pageFilterProfe").value;
+            const clase = document.getElementById(desdeModal ? "modalFilterClase" : "pageFilterClase").value;
+
+            const url = new URL(window.location.origin + window.location.pathname);
+            url.searchParams.set("grilla", "1");
+            if (dia !== "todos") url.searchParams.set("dia", dia);
+            if (profe !== "todos") url.searchParams.set("profe", profe);
+            if (clase !== "todos") url.searchParams.set("clase", clase);
+
+            const shareUrl = url.toString();
+            const shareTitle = "Grilla Horaria & Cupos de Yoga | Espacio INYO";
+            const shareText = "Te comparto la grilla interactiva de Yoga en Espacio INYO (Lanús Oeste) para ver días, profes y cupos disponibles:";
+
+            if (navigator.share) {
+                navigator.share({
+                    title: shareTitle,
+                    text: shareText,
+                    url: shareUrl
+                }).catch(() => {});
+            } else {
+                navigator.clipboard.writeText(shareUrl).then(() => {
+                    mostrarToast("¡Link de la grilla copiado! Pegalo en Instagram o WhatsApp.");
+                });
+            }
+        }
+
+        function mostrarToast(msg) {
+            const toast = document.getElementById("shareToast");
+            document.getElementById("shareToastText").innerText = msg;
+            toast.classList.add("show");
+            setTimeout(() => toast.classList.remove("show"), 3200);
+        }
+
+        function aplicarParametrosURL() {
+            const params = new URLSearchParams(window.location.search);
+            const dia = params.get("dia");
+            const profe = params.get("profe");
+            const clase = params.get("clase");
+            const abrirGrilla = params.get("grilla");
+
+            if (dia) {
+                document.getElementById("pageFilterDia").value = dia;
+                document.getElementById("modalFilterDia").value = dia;
+            }
+            if (profe) {
+                document.getElementById("pageFilterProfe").value = profe;
+                document.getElementById("modalFilterProfe").value = profe;
+            }
+            if (clase) {
+                document.getElementById("pageFilterClase").value = clase;
+                document.getElementById("modalFilterClase").value = clase;
+            }
+
+            renderGrillaPagina();
+
+            if (abrirGrilla === "1") {
+                openModalGrilla();
+            }
+        }
+
         function toggleYoga(element) {
             const content = element.querySelector('.yoga-content');
             const icon = element.querySelector('.fa-chevron-down');
@@ -540,6 +1049,8 @@
                 icon.className = "fas fa-leaf";
             }
         }
+
+        aplicarParametrosURL();
     </script>
 </body>
 </html>
